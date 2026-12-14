@@ -276,7 +276,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     <button class="btn ghost" id="donateBtn">Поддержать на <span id="donateSum">100</span> ⭐</button>
   </div>
 
-  <div class="foot">По вопросам оплаты пишите <a href="#" id="payContact">@test</a><br>Оплата звёздами Telegram</div>
+  <div class="foot">По вопросам оплаты пишите <a href="#" id="payContact">@brro0ks</a><br>Оплата звёздами Telegram</div>
 </section>
 </main>
 
@@ -285,7 +285,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
 <script>
 const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
-const cfg = {bot: "brrooks_bot", support_price: 1700, donate: [50,100,250,500,1000], pay_contact: "@test"};
+const cfg = {bot: "brrooks_bot", support_price: 1700, donate: [50,100,250,500,1000], pay_contact: "@brro0ks"};
 const $ = s => document.querySelector(s);
 const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2600) };
