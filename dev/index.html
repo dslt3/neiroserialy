@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нейросериалы с нуля</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0c0d12; --bg2:#14161e; --card:#171a23; --line:rgba(255,255,255,.08);
+  --text:#f3f1ea; --muted:#a3a3ad; --gold:#ffce46; --gold2:#ff9f2e; --ok:#43d17a;
+  --r:20px; --safe-top: var(--tg-content-safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-x:hidden}
+a{color:var(--gold)}
+b,strong{color:#fff}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:50;transition:width .1s}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{position:relative;height:min(118vw,620px,56vh);min-height:300px;overflow:hidden;border-radius:0 0 28px 28px}
+.hero video,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,18,.1) 30%,rgba(12,13,18,.65) 62%,var(--bg) 100%)}
+.hero .in{position:absolute;left:0;right:0;bottom:22px;z-index:2;padding:0 20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1a1405;font-weight:800;font-size:12px;letter-spacing:.06em;padding:5px 11px;border-radius:99px;text-transform:uppercase}
+h1{font-size:clamp(28px,8.4vw,46px);line-height:1.04;margin:12px 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:#ddd;font-size:16px}
+.sound{position:absolute;z-index:3;right:14px;top:calc(14px + var(--safe-top));background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:14px}
+
+/* nav pills */
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 75%,transparent)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-size:14px;font-weight:600;transition:.2s}
+.toc a.on{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+
+/* sections */
+section{padding:26px 0 8px;scroll-margin-top:58px}
+.num{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:clamp(22px,6.4vw,27px);overflow-wrap:break-word;line-height:1.15;margin:6px 0 14px;font-weight:850;letter-spacing:-.01em}
+.banner{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);display:block;margin:4px 0 16px;background:var(--bg2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+.lead{font-size:17px;color:#e9e7df}
+.muted{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.on{opacity:1;transform:none}
+
+.skills{display:grid;gap:10px;margin:14px 0}
+.skill{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.skill .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(255,206,70,.22),rgba(255,159,46,.08))}
+.skill b{display:block;font-size:16px;margin-bottom:2px}
+.skill span{color:var(--muted);font-size:14.5px}
+.main{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border-color:rgba(255,206,70,.35)}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:6px -16px 0;padding:4px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery figure{flex:none;width:38%;max-width:180px;margin:0;scroll-snap-align:start;position:relative}
+.gallery img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block}
+.gallery figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,5.4vw,24px);white-space:nowrap;color:var(--gold);font-weight:900;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin:10px 0}
+details.more{margin-top:10px}
+details.more summary{color:var(--gold);font-weight:700;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+.why{display:grid;gap:10px}
+.why .card{margin:0;display:flex;gap:14px}
+.why .e{font-size:28px;line-height:1}
+
+.compare{margin:16px 0}
+.row{margin:12px 0}
+.row .l{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
+.track{height:14px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.f1{background:linear-gradient(90deg,#ff6a5a,#ff9f2e)}
+.f2{background:linear-gradient(90deg,var(--ok),#9be36b)}
+.badge{display:inline-block;background:rgba(67,209,122,.15);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;color:var(--gold);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.timeline{position:relative;margin:10px 0 0;padding-left:8px}
+.mod{position:relative;display:flex;gap:14px;padding:10px 0}
+.mod:before{content:"";position:absolute;left:19px;top:48px;bottom:-10px;width:2px;background:var(--line)}
+.mod:last-child:before{display:none}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--bg2);border:2px solid var(--line);z-index:1}
+.mod.open .dot{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.mod b{display:block}
+.mod span{color:var(--muted);font-size:14.5px}
+.soon{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.faq summary{padding:15px 46px 15px 16px;font-weight:700;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:16px;top:10px;font-size:24px;color:var(--gold);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 16px 16px;color:#d6d4cc}
+
+.offer{position:relative;overflow:hidden;border-radius:24px;padding:20px;margin:14px 0;border:1px solid rgba(255,206,70,.35);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,159,46,.28),transparent 60%),linear-gradient(160deg,#211b10,#15161d)}
+.offer h3{margin:0 0 6px;font-size:22px}
+.offer ul{padding:0;margin:12px 0 16px;list-style:none}
+.offer li{padding:5px 0}
+.price{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.price b{font-size:30px;color:var(--gold);font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-weight:800;font-size:16.5px;cursor:pointer;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;box-shadow:0 8px 24px rgba(255,170,40,.28)}
+.btn.ghost{background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.amounts button{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 4px;font:inherit;font-weight:800;cursor:pointer}
+.amounts button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.custom{display:flex;gap:8px;margin-bottom:12px}
+.custom input{flex:1;min-width:0;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin:26px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="hero">
+  <video id="heroVideo" src="../img/intro.mp4" poster="../img/intro_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+  <button class="sound" id="soundBtn">🔇 Со звуком</button>
+  <div class="in">
+    <span class="chip">🎁 Бесплатный курс</span>
+    <h1>Нейросериалы<br>с нуля</h1>
+    <p>Свой ИИ-сериал на одном компьютере: без актёров, камеры и студии.</p>
+  </div>
+</header>
+
+<nav class="toc" id="toc">
+  <a href="#skills">Что умеете</a><a href="#about">Кто я</a><a href="#why">Почему сейчас</a>
+  <a href="#cost">Стоимость</a><a href="#program">Программа</a><a href="m1.html" style="color:#1a1405;background:var(--ok);border-color:var(--ok)">Модуль 1 →</a><a href="#faq">Сомнения</a><a href="#next">Что дальше</a>
+</nav>
+
+<main class="wrap">
+
+<section id="skills">
+  <div class="num">Введение · 1/7</div>
+  <h2>Что вы будете уметь после курса</h2>
+  <p class="lead">Сверху сцена из нашего сериала «Чужая жизнь». Ни актёров, ни камеры, ни студии: всё сделано на одном компьютере с помощью нейросетей.</p>
+  <div class="gallery reveal">
+    <figure><img src="../img/g1.jpg" alt=""><figcaption>Катя</figcaption></figure>
+    <figure><img src="../img/g2.jpg" alt=""><figcaption>Слава</figcaption></figure>
+    <figure><img src="../img/g3.jpg" alt=""><figcaption>Зая</figcaption></figure>
+    <figure><img src="../img/g4.jpg" alt=""><figcaption>Продавец ёлок</figcaption></figure>
+    <figure><img src="../img/g5.jpg" alt=""><figcaption>Сосед</figcaption></figure>
+    <figure><img src="../img/g6.jpg" alt=""><figcaption>Аркадий</figcaption></figure>
+    <figure><img src="../img/g7.jpg" alt=""><figcaption>Михалыч</figcaption></figure>
+  </div>
+  <p><b>После курса вы сможете:</b></p>
+  <div class="skills">
+    <div class="skill reveal"><div class="ic">✍️</div><div><b>Придумать историю, которую досматривают</b><span>Серии по 1,5–2 минуты: интерес с первых секунд и крючок в конце, после которого ждут продолжения.</span></div></div>
+    <div class="skill reveal"><div class="ic">🧑‍🎨</div><div><b>Создать своих персонажей</b><span>Собственные герои, чья внешность не меняется из кадра в кадр.</span></div></div>
+    <div class="skill reveal"><div class="ic">🎙</div><div><b>Озвучить их</b><span>Своим голосом, голосом друзей или нейросетевым. С эмоциями: шёпот, крик, слёзы.</span></div></div>
+    <div class="skill reveal"><div class="ic">🎞</div><div><b>Оживить кадры</b><span>Герои заговорят, начнут двигаться и проявлять эмоции: картинка станет живой сценой.</span></div></div>
+    <div class="skill reveal"><div class="ic">✂️</div><div><b>Смонтировать серию</b><span>Наезды камеры, субтитры, музыка, ровный звук. Готовый ролик для Reels, Shorts и TikTok.</span></div></div>
+    <div class="skill reveal"><div class="ic">💸</div><div><b>Не переплачивать за генерацию</b><span>Серия почти вдвое дешевле, а зритель не заметит разницы.</span></div></div>
+    <div class="skill reveal"><div class="ic">🤖</div><div><b>Автоматизировать процесс</b><span>Нейросети пишут сценарий, рисуют кадры пачкой, нарезают озвучку и собирают монтаж. Программировать не нужно.</span></div></div>
+  </div>
+  <div class="card main reveal"><b>И главное:</b> у вас будет готовая первая серия вашего сериала и конвейер, на котором следующая собирается за вечер.</div>
+</section>
+
+<section id="about">
+  <div class="num">Введение · 2/7</div>
+  <h2>Кто я и откуда этот курс</h2>
+  <p class="lead">Меня зовут Саша. Нейросетями я занимаюсь всего полгода и начинал с абсолютного нуля: без опыта в монтаже, анимации и программировании. Если получилось у меня, получится и у вас.</p>
+  <p>Уже через месяц я взял первые заказы, а потом и вовсе заменил основную работу созданием ИИ-мультфильмов.</p>
+  <p>Несколько дней назад я запустил свой сериал «Чужая жизнь». Результаты за первые дни:</p>
+  <div class="stats reveal">
+    <div class="stat"><b data-count="1.8" data-suffix=" млн" data-dec="1">0</b><span>просмотров</span></div>
+    <div class="stat"><b data-count="33.5" data-suffix=" тыс." data-dec="1">0</b><span>подписчиков</span></div>
+    <div class="stat"><b data-count="798" data-suffix=" тыс.">0</b><span>лучший ролик</span></div>
+  </div>
+  <img class="shot reveal" src="../img/grid.jpg" alt="Ролики сериала с просмотрами">
+  <div class="card reveal">По дороге я набил все шишки: герои, у которых от кадра к кадру меняется лицо, нейросеть, которая отказывается генерировать сцену, кредиты, которые улетают за один вечер. Из этих ошибок и вырос курс.
+    <p style="margin:10px 0 0">Всё, что в нём есть, я сначала сделал сам на своём сериале. Здесь нет теории из чужих роликов: только то, что сработало, и честно о том, что не сработало.</p></div>
+</section>
+
+<section id="why">
+  <div class="num">Введение · 3/7</div>
+  <h2>Почему именно сейчас</h2>
+  <img class="banner reveal" src="../img/why.jpg" alt="">
+  <div class="why">
+    <div class="card reveal"><div class="e">📱</div><div><b>Короткие сериалы — один из самых быстрорастущих форматов</b> в Reels, Shorts и TikTok. Зритель досматривает серию и подписывается, чтобы не пропустить следующую.</div></div>
+    <div class="card reveal"><div class="e">🧠</div><div><b>Нейросети только что научились главному:</b> держать одного и того же героя от кадра к кадру и двигать губами под готовый голос. Ещё недавно для этого нужна была студия.</div></div>
+    <div class="card reveal"><div class="e">🚀</div><div><b>Авторов, которые делают это системно, пока мало.</b> Через год будет тесно.</div></div>
+  </div>
+</section>
+
+<section id="cost">
+  <div class="num">Введение · 4/7</div>
+  <h2>Сколько это стоит</h2>
+  <img class="banner reveal" src="../img/cost.jpg" alt="">
+  <p class="lead">Скажу честно: ИИ-сериал — удовольствие платное. Нейросети работают по подписке и за кредиты, и к этому нужно быть готовым с самого начала.</p>
+  <p>Цена серии зависит не только от её длины, но и от того, как быстро у вас получается нужный результат. Каждая неудачная генерация, каждый переделанный кадр и каждый лишний эксперимент — это деньги.</p>
+  <div class="card compare reveal" id="compare">
+    <div class="muted" style="font-size:14px">На своём сериале я прошёл этот путь сам:</div>
+    <div class="row"><div class="l"><span>Первая серия</span><b>≈ 1 500 ₽</b></div><div class="track"><div class="fill f1" data-w="100"></div></div></div>
+    <div class="row"><div class="l"><span>Четвёртая серия</span><b>≈ 150 ₽</b></div><div class="track"><div class="fill f2" data-w="10"></div></div></div>
+    <span class="badge">в 10 раз дешевле</span>
+  </div>
+  <p>На курсе вы научитесь, где и как экономить, как получать нужную картинку с первой попытки и как не потратить месячный бюджет на одну серию.</p>
+  <div class="card reveal">
+    <div class="muted" style="font-size:14px;margin-bottom:4px">Подписки в месяц, ориентир</div>
+    <table>
+      <tr><td>Higgsfield — анимация</td><td>от 1 600 ₽</td></tr>
+      <tr><td>ChatGPT Plus — картинки</td><td>≈ 1 700 ₽</td></tr>
+      <tr><td>Claude Pro — сценарий и монтаж</td><td>≈ 1 700 ₽</td></tr>
+      <tr><td>ElevenLabs — озвучка <span class="muted">(если не своим голосом)</span></td><td>от 1 800 ₽</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="program">
+  <div class="num">Введение · 5/7</div>
+  <h2>Что внутри курса</h2>
+  <div class="timeline">
+    <div class="mod open reveal"><div class="dot">0</div><div><b>Введение</b><span>Вы здесь 👋</span></div></div>
+    <a class="mod open reveal" href="m1.html" style="text-decoration:none;color:inherit"><div class="dot">1</div><div><b>Сценарий и раскадровка <i class="soon" style="color:var(--ok);border-color:var(--ok)">ОТКРЫТ</i></b><span>Научитесь писать цепляющие сценарии, которые заинтересуют зрителя с первых секунд</span></div></a>
+    <div class="mod reveal"><div class="dot">2</div><div><b>Персонажи и стиль <i class="soon">СКОРО</i></b><span>Создадите своих героев и научитесь сохранять их одинаковыми в каждом кадре и каждой серии</span></div></div>
+    <div class="mod reveal"><div class="dot">3</div><div><b>Озвучка <i class="soon">СКОРО</i></b><span>Научитесь озвучивать героев своим или нейросетевым голосом, с живыми эмоциями</span></div></div>
+    <div class="mod reveal"><div class="dot">4</div><div><b>Генерация видео <i class="soon">СКОРО</i></b><span>Научитесь оживлять кадры: герои говорят и двигаются так, как вы пожелаете</span></div></div>
+    <div class="mod reveal"><div class="dot">5</div><div><b>Монтаж и проверка <i class="soon">СКОРО</i></b><span>Научитесь собирать серию: наезды камеры, субтитры, музыка и ровный звук</span></div></div>
+    <div class="mod reveal"><div class="dot">6</div><div><b>Автоматизация <i class="soon">СКОРО</i></b><span>Научитесь отдавать рутину нейросетям, чтобы новая серия собиралась за вечер</span></div></div>
+    <div class="mod reveal"><div class="dot">7</div><div><b>Практика <i class="soon">СКОРО</i></b><span>Сделаете свою первую серию от начала до конца и получите чек-лист для всех следующих</span></div></div>
+  </div>
+  <a class="btn gold" href="m1.html" style="text-decoration:none;margin:14px 0">📖 Открыть модуль 1</a>
+  <p class="muted">Весь курс построен на реальном сериале «Чужая жизнь». Миллионер Глеб после аварии просыпается в теле Славы, пьющего отца семейства с долгами. Вы увидите каждое решение изнутри: от первого листа персонажа до выгрузки в Reels.</p>
+</section>
+
+<section id="faq" class="faq">
+  <div class="num">Введение · 6/7</div>
+  <h2>Частые сомнения</h2>
+  <details><summary>«Я не умею рисовать»</summary><p>И не нужно. Персонажей рисует нейросеть. Ваш рисунок, фото или просто описание словами — это только идея для неё.</p></details>
+  <details><summary>«Я не программист»</summary><p>Весь код пишет нейросеть. Вы ей говорите, что нужно, например «нарежь озвучку по репликам», и она делает. В курсе есть готовые формулировки.</p></details>
+  <details><summary>«Это дорого»</summary><p>Сравните с альтернативой: студия анимации берёт за минуту мультфильма десятки тысяч рублей. У вас серия обойдётся в несколько сотен. И это вложение, а не трата: такие ролики собирают аудиторию, а навык уже сейчас можно продавать клиентам. Мне он окупился в первый же месяц.</p></details>
+  <details><summary>«А как с авторскими правами?»</summary><p>Вы делаете свою историю и своих героев. В модуле 1 разбираем, где брать сюжеты законно: своя идея, классические завязки, классика в общественном достоянии.</p></details>
+  <details><summary>«А если нейросеть испортит кадр?»</summary><p>Так бывает. В модуле 4 показываю, что делать: как переформулировать задание и как перегенерировать.</p></details>
+  <details><summary>«У меня мало времени»</summary><p>Первая серия займёт больше всего времени, потому что вы создаёте героев. Дальше конвейер работает на вас.</p></details>
+</section>
+
+<section id="next">
+  <div class="num">Введение · 7/7</div>
+  <h2>Что дальше</h2>
+  <p class="lead">Курс сейчас в работе. Новые модули будут появляться здесь по мере готовности: следите за обновлениями.</p>
+  <a class="btn gold" href="m1.html" style="text-decoration:none;margin:14px 0">📖 Модуль 1. Сценарий и раскадровка</a>
+  <div class="card main reveal">🎁 <b>Весь материал курса — абсолютно бесплатный.</b> Учитесь в своём темпе, возвращайтесь к урокам сколько угодно.</div>
+
+  <div class="offer reveal">
+    <span class="chip">🤝 Сопровождение</span>
+    <h3 style="margin-top:12px">Что делать, если нужна помощь?</h3>
+    <div class="muted">Не всем удобно учиться в одиночку. Если хотите, чтобы кто-то объяснил непонятное, подсказал и посмотрел вашу работу:</div>
+    <ul>
+      <li>💬 личные ответы на все ваши вопросы в чате бота</li>
+      <li>👀 разбор ваших персонажей, кадров и серий</li>
+      <li>⏳ всё время, пока вы проходите курс</li>
+    </ul>
+    <div class="price"><b><span id="supPrice">1 700</span> ⭐</b><span class="muted">около 2 990 ₽</span></div>
+    <button class="btn gold" id="buySupport">Взять сопровождение</button>
+  </div>
+
+  <div class="card reveal" id="donate">
+    <h3 style="margin:0 0 4px">💛 Поддержать проект</h3>
+    <div class="muted">Если курс оказался полезным и вы хотите сказать спасибо, поддержите проект любой суммой. Это помогает выпускать новые модули быстрее.</div>
+    <div class="amounts" id="amounts"></div>
+    <div class="custom"><input id="customAmount" type="number" inputmode="numeric" min="1" max="10000" placeholder="Своя сумма, ⭐"></div>
+    <button class="btn ghost" id="donateBtn">Поддержать на <span id="donateSum">100</span> ⭐</button>
+  </div>
+
+  <div class="foot">По вопросам оплаты пишите <a href="#" id="payContact">@brro0ks</a><br>Оплата звёздами Telegram</div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
+const cfg = {bot: "neiroserial_test_bot", support_price: 1700, donate: [50,100,250,500,1000], pay_contact: "@brro0ks"};
+const $ = s => document.querySelector(s);
+const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
+const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2600) };
+
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12"); tg.setBottomBarColor && tg.setBottomBarColor("#0c0d12") } catch(e){}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes() } catch(e){}
+}
+
+// config from the bot (same server)
+fetch("api/config").then(r=>r.ok?r.json():null).then(c=>{ if(c){ Object.assign(cfg,c); applyCfg() } }).catch(()=>{});
+function applyCfg(){
+  $("#supPrice").textContent = cfg.support_price.toLocaleString("ru-RU");
+  $("#payContact").textContent = cfg.pay_contact;
+  renderAmounts();
+}
+$("#payContact").onclick = e => { e.preventDefault(); const u = "https://t.me/" + cfg.pay_contact.replace("@",""); tg ? tg.openTelegramLink(u) : open(u) };
+
+// sound toggle on hero video
+$("#soundBtn").onclick = () => { const v=$("#heroVideo"); v.muted=!v.muted; if(!v.muted){v.currentTime=0; v.play()} $("#soundBtn").textContent = v.muted?"🔇 Со звуком":"🔊 Звук включён"; haptic() };
+
+// reading progress + active pill + main button
+const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a[href^='#']")];
+function onScroll(){
+  const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+  let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
+  pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
+  if (tg) { try { tg.CloudStorage.setItem("last", cur) } catch(e){} }
+  updateMainButton(cur);
+}
+addEventListener("scroll", onScroll, {passive:true});
+pills.forEach(a => a.onclick = e => { e.preventDefault(); haptic(); document.querySelector(a.getAttribute("href")).scrollIntoView({behavior:"smooth"}) });
+
+// main button: "Дальше" through sections, then support
+function updateMainButton(cur){
+  if (!tg || !tg.MainButton) return;
+  const i = secs.findIndex(s=>s.id===cur); const mb = tg.MainButton;
+  if (i < secs.length-1) { mb.setParams({text:"Дальше: " + pills[i+1].textContent, color:"#ffce46", text_color:"#1a1405", is_visible:true}); mb._next = secs[i+1].id }
+  else { mb.setParams({text:"🤝 Сопровождение · " + cfg.support_price + " ⭐", color:"#ffce46", text_color:"#1a1405", is_visible:true}); mb._next = null }
+}
+if (tg && tg.MainButton) tg.MainButton.onClick(() => { haptic("medium"); const n = tg.MainButton._next; n ? document.getElementById(n).scrollIntoView({behavior:"smooth"}) : buy("support") });
+
+// reveal on scroll, count-up, bars
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const t=e.target; t.classList.add("on");
+  t.querySelectorAll && t.querySelectorAll("[data-count]").forEach(countUp);
+  t.querySelectorAll && t.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%");
+  io.unobserve(t) }), {threshold:.15});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+function countUp(el){ const to=+el.dataset.count, dec=+(el.dataset.dec||0), suf=el.dataset.suffix||""; const t0=performance.now();
+  (function f(t){ const p=Math.min(1,(t-t0)/1300), v=to*(1-Math.pow(1-p,3)); el.textContent=v.toLocaleString("ru-RU",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf; if(p<1) requestAnimationFrame(f) })(t0) }
+
+document.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => d.open && haptic()));
+
+// donate amounts
+let donateSum = 100;
+function renderAmounts(){
+  const box = $("#amounts"); box.innerHTML = "";
+  cfg.donate.forEach(a => { const b=document.createElement("button"); b.textContent = a + " ⭐"; b.classList.toggle("on", a===donateSum);
+    b.onclick = () => { donateSum=a; $("#customAmount").value=""; haptic(); renderAmounts(); $("#donateSum").textContent=a }; box.appendChild(b) });
+}
+renderAmounts();
+$("#customAmount").oninput = e => { const v = Math.max(0, Math.min(10000, parseInt(e.target.value||"0"))); if (v) { donateSum=v; $("#donateSum").textContent=v; renderAmounts() } };
+
+// payments
+$("#buySupport").onclick = () => buy("support");
+$("#donateBtn").onclick = () => buy("donate", donateSum);
+async function buy(kind, amount){
+  haptic("medium");
+  try {
+    const r = await fetch(`api/invoice?kind=${kind}&amount=${amount||""}`); if (!r.ok) throw 0;
+    const {link} = await r.json();
+    if (!inTG) { open(link); return }
+    tg.openInvoice(link, status => {
+      if (status === "paid") { try{tg.HapticFeedback.notificationOccurred("success")}catch(e){} confetti();
+        toast(kind==="support" ? "🎉 Сопровождение активно! Пишите вопросы в чат бота" : "💛 Спасибо за поддержку!") }
+      else if (status === "failed") toast("Оплата не прошла, попробуйте ещё раз");
+    });
+  } catch(e) {
+    const start = kind === "support" ? "pay_support" : "donate";
+    const u = `https://t.me/${cfg.bot}?start=${start}`;
+    if (cfg.bot && tg) { tg.openTelegramLink(u); tg.close() } else toast("Откройте оплату в боте");
+  }
+}
+
+// confetti
+function confetti(){
+  const c=$("#fx"), x=c.getContext("2d"); c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio; x.scale(devicePixelRatio,devicePixelRatio);
+  const cols=["#ffce46","#ff9f2e","#43d17a","#ffffff","#ff6a5a"], P=[...Array(160)].map(()=>({x:innerWidth/2,y:innerHeight*0.6,vx:(Math.random()-.5)*14,vy:-Math.random()*15-5,s:4+Math.random()*6,r:Math.random()*6,c:cols[Math.random()*5|0]}));
+  let n=0; (function f(){ x.clearRect(0,0,innerWidth,innerHeight); P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2; x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}); if(++n<150) requestAnimationFrame(f); else x.clearRect(0,0,innerWidth,innerHeight) })();
+}
+
+// continue where the reader stopped
+if (tg && tg.CloudStorage) tg.CloudStorage.getItem("last", (e, v) => { if (v && v !== "skills") { const s=document.getElementById(v); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(()=>s.scrollIntoView({behavior:"smooth"}),500) } } });
+onScroll();
+</script>
+</body>
+</html>
