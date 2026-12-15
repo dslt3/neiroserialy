@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Модуль 1. Сценарий и раскадровка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0c0d12; --bg2:#14161e; --card:#171a23; --line:rgba(255,255,255,.08);
+  --text:#f3f1ea; --muted:#a3a3ad; --gold:#ffce46; --gold2:#ff9f2e; --ok:#43d17a;
+  --r:20px; --safe-top: var(--tg-content-safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-x:hidden}
+a{color:var(--gold)}
+b,strong{color:#fff}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:50;transition:width .1s}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{position:relative;height:min(118vw,620px,56vh);min-height:300px;overflow:hidden;border-radius:0 0 28px 28px}
+.hero video,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,18,.1) 30%,rgba(12,13,18,.65) 62%,var(--bg) 100%)}
+.hero .in{position:absolute;left:0;right:0;bottom:22px;z-index:2;padding:0 20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1a1405;font-weight:800;font-size:12px;letter-spacing:.06em;padding:5px 11px;border-radius:99px;text-transform:uppercase}
+h1{font-size:clamp(28px,8.4vw,46px);line-height:1.04;margin:12px 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:#ddd;font-size:16px}
+.sound{position:absolute;z-index:3;right:14px;top:calc(14px + var(--safe-top));background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:14px}
+
+/* nav pills */
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 75%,transparent)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-size:14px;font-weight:600;transition:.2s}
+.toc a.on{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+
+/* sections */
+section{padding:26px 0 8px;scroll-margin-top:58px}
+.num{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:clamp(22px,6.4vw,27px);overflow-wrap:break-word;line-height:1.15;margin:6px 0 14px;font-weight:850;letter-spacing:-.01em}
+.banner{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);display:block;margin:4px 0 16px;background:var(--bg2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+.lead{font-size:17px;color:#e9e7df}
+.muted{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.on{opacity:1;transform:none}
+
+.skills{display:grid;gap:10px;margin:14px 0}
+.skill{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.skill .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(255,206,70,.22),rgba(255,159,46,.08))}
+.skill b{display:block;font-size:16px;margin-bottom:2px}
+.skill span{color:var(--muted);font-size:14.5px}
+.main{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border-color:rgba(255,206,70,.35)}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:6px -16px 0;padding:4px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery figure{flex:none;width:38%;max-width:180px;margin:0;scroll-snap-align:start;position:relative}
+.gallery img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block}
+.gallery figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,5.4vw,24px);white-space:nowrap;color:var(--gold);font-weight:900;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin:10px 0}
+details.more{margin-top:10px}
+details.more summary{color:var(--gold);font-weight:700;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+.why{display:grid;gap:10px}
+.why .card{margin:0;display:flex;gap:14px}
+.why .e{font-size:28px;line-height:1}
+
+.compare{margin:16px 0}
+.row{margin:12px 0}
+.row .l{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
+.track{height:14px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.f1{background:linear-gradient(90deg,#ff6a5a,#ff9f2e)}
+.f2{background:linear-gradient(90deg,var(--ok),#9be36b)}
+.badge{display:inline-block;background:rgba(67,209,122,.15);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;color:var(--gold);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.timeline{position:relative;margin:10px 0 0;padding-left:8px}
+.mod{position:relative;display:flex;gap:14px;padding:10px 0}
+.mod:before{content:"";position:absolute;left:19px;top:48px;bottom:-10px;width:2px;background:var(--line)}
+.mod:last-child:before{display:none}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--bg2);border:2px solid var(--line);z-index:1}
+.mod.open .dot{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.mod b{display:block}
+.mod span{color:var(--muted);font-size:14.5px}
+.soon{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.faq summary{padding:15px 46px 15px 16px;font-weight:700;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:16px;top:10px;font-size:24px;color:var(--gold);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 16px 16px;color:#d6d4cc}
+
+.offer{position:relative;overflow:hidden;border-radius:24px;padding:20px;margin:14px 0;border:1px solid rgba(255,206,70,.35);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,159,46,.28),transparent 60%),linear-gradient(160deg,#211b10,#15161d)}
+.offer h3{margin:0 0 6px;font-size:22px}
+.offer ul{padding:0;margin:12px 0 16px;list-style:none}
+.offer li{padding:5px 0}
+.price{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.price b{font-size:30px;color:var(--gold);font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-weight:800;font-size:16.5px;cursor:pointer;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;box-shadow:0 8px 24px rgba(255,170,40,.28)}
+.btn.ghost{background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.amounts button{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 4px;font:inherit;font-weight:800;cursor:pointer}
+.amounts button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.custom{display:flex;gap:8px;margin-bottom:12px}
+.custom input{flex:1;min-width:0;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin:26px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+.top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
+.top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+.mhead{padding:10px 0 4px}
+.mhead h1{margin:10px 0 6px}
+.doc p,.doc li{color:#e3e1d9}
+.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
+.doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}
+.doc blockquote p{margin:0}
+.doc em{color:#fff}
+.tbl{overflow-x:auto;margin:12px -16px;padding:0 16px}
+.doc table{min-width:100%;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+.doc th{text-align:left;padding:10px 8px;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
+.doc td{padding:9px 8px;vertical-align:top}
+.doc td:last-child{text-align:left;color:inherit;font-weight:400;white-space:normal}
+.code{position:relative;margin:12px 0}
+.code pre{margin:0;background:#0f1117;border:1px solid var(--line);border-radius:14px;padding:14px 14px 48px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e8e6df}
+.copy{position:absolute;right:10px;bottom:10px;background:var(--gold);color:#1a1405;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.pic img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.task{background:linear-gradient(135deg,rgba(67,209,122,.15),rgba(67,209,122,.04));border:1px solid rgba(67,209,122,.35);border-radius:16px;padding:12px 16px;margin:16px 0}
+.task p{margin:4px 0 0}
+.result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 14px;font-size:15px}
+.chk{list-style:none;margin-left:-22px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="top"><a href="index.html">← Введение</a></div>
+<main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 1</span><h1>Сценарий и раскадровка</h1></div></main>
+<nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
+<main class="wrap">
+<section id="why"><div class="num">Модуль 1</div><h2>Зачем этот модуль</h2>
+<div class="doc"><p>Зритель решает за 2–3 секунды, смотреть серию или листать дальше. Красивая картинка его не держит: держит вопрос «а что будет дальше?».</p>
+<p>Сценарий — самая дешёвая часть сериала: он стоит 0 ₽. И самая дорогая, если её пропустить. Каждая сцена, которую вы сгенерировали «на ощупь» и потом выбросили, — это потраченные деньги. Переписать сцену в сценарии — бесплатно. Переделать её, когда видео уже сгенерировано, — заново платить за каждую секунду.</p>
+<p>Без сценария получается набор красивых кадров, которые никто не досматривает. Со сценарием каждая серия заканчивается так, что зритель ждёт следующую и подписывается.</p>
+<p><strong>В конце модуля у вас будут три файла:</strong></p>
+<ol>
+<li>Идея сериала в одну фразу.</li>
+<li>Концовки первых 5 серий.</li>
+<li>Сценарий и раскадровка первой серии — таблица, по которой в следующих модулях вы нарисуете кадры и озвучите героев.</li>
+</ol>
+<p>⏱ Время: 2–3 вечера. 💸 Расходы: 0 ₽</p></div></section>
+<section id="l1"><div class="num">Модуль 1 · Урок 1/7</div><h2>Идея в одну фразу</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> фраза, по которой понятно, о чём сериал и почему его будут смотреть.</div>
+<p>Если идею нельзя рассказать одной фразой, сериал не взлетит: зритель не поймёт, за чем следить.</p>
+<p><strong>Формула:</strong></p>
+<blockquote>
+<p>Герой с особенностью + событие, которое всё ломает + цель + препятствие.</p>
+</blockquote>
+<p><strong>Пример — «Чужая жизнь»:</strong></p>
+<blockquote>
+<p>Миллионер Глеб просыпается в теле Славы, пьющего отца из спального района, и должен вернуть свою жизнь, пока чужая семья, долги и соседи тянут его на дно.</p>
+</blockquote>
+<p><strong>Проверьте идею четырьмя вопросами:</strong></p>
+<ul>
+<li>Конфликт виден сразу, без объяснений?</li>
+<li>Можете назвать хотя бы 5 серий, которые из неё вырастут?</li>
+<li>Есть ирония: герой знает или умеет то, чего не знают окружающие (или наоборот)?</li>
+<li>Есть кадр на 5 секунд, который «продаёт» весь сериал?</li>
+</ul>
+<p><strong>Где брать идею.</strong> Свой опыт, приём «а что, если…», проверенные завязки: обмен телами, тайный миллионер, второй шанс, месть, золушка, семейная драма. Завязки свободны, их может брать кто угодно. Нельзя брать чужие тексты, героев, ролики и голоса.</p>
+<p>Российскому зрителю, по словам продюсеров вертикальных сериалов, ближе добрый герой, чем богатый и эффектный. «Чужая жизнь» на этом и держится: холодный богач учится быть отцом.</p>
+<p><strong>Что почитать.</strong> Я сам учился по книге Блейка Снайдера «Спасите котика! И другие секреты сценарного мастерства». Она для полнометражного кино, но три идеи из неё прямо работают в мини-сериале:</p>
+<ul>
+<li><strong>Логлайн.</strong> Целая глава о том, как уложить историю в одну фразу с иронией внутри.</li>
+<li><strong>Сцена «спасти котика».</strong> В начале герой делает что-то хорошее, и зритель встаёт на его сторону. Именно поэтому зритель прощает Славе майку и щетину.</li>
+<li><strong>Жанры.</strong> «Чужая жизнь» — это «Джинн из бутылки»: герой попадает в чужое тело или под проклятие и меняется сам.</li>
+</ul>
+<p>Схему из 15 шагов из книги примеряйте к сезону целиком, а не к одной 90-секундной серии.</p>
+<div class="task"><b>📝 Задание</b><p> напишите 3 варианта своей идеи по формуле. Выберите тот, на который ответили «да» на все 4 вопроса.</p></div></div></section>
+<section id="l2"><div class="num">Модуль 1 · Урок 2/7</div><h2>Герои</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> карточки 3–5 героев.</div>
+<p>Главных героев 2–3, всего постоянных — не больше 5. Это правило формата, а для ИИ-сериала ещё и экономия: каждый постоянный герой — это лист-образец и риск, что его лицо «поплывёт» в кадре.</p>
+<p><strong>Карточка героя — 5 строк:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Строка</th>
+<th>Пример: Слава (в нём Глеб)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Чего хочет</td>
+<td>Вернуть свою жизнь и деньги</td>
+</tr>
+<tr>
+<td>Что мешает</td>
+<td>Чужое тело, долги, репутация алкаша</td>
+</tr>
+<tr>
+<td>Тайна</td>
+<td>Внутри — миллионер, об этом никто не знает</td>
+</tr>
+<tr>
+<td>Как говорит</td>
+<td>Коротко, по-деловому, «не по-славиному»</td>
+</tr>
+<tr>
+<td>Как узнать с первого кадра</td>
+<td>Майка, щетина, взгляд «начальника»</td>
+</tr>
+</tbody>
+</table></div>
+<p>У каждого героя должна быть своя примета: силуэт, цвет одежды, фраза или жест. Зритель листает ленту и должен узнать героя за секунду.</p>
+<div class="task"><b>📝 Задание</b><p> скопируйте карточку и заполните её для каждого своего героя.</p></div>
+<div class="code"><pre>Имя:
+Чего хочет:
+Что мешает:
+Тайна:
+Как говорит:
+Как узнать с первого кадра:</pre><button class="copy">Скопировать</button></div></div></section>
+<section id="l3"><div class="num">Модуль 1 · Урок 3/7</div><h2>Сезон: сначала концовки</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> список концовок первых 5 серий.</div>
+<p>Профессиональные сценаристы вертикальных сериалов пишут не с начала, а с конца: сначала концовку каждой серии, потом всё остальное. Так каждая серия гарантированно заканчивается крючком.</p>
+<p><strong>Как устроены первые 5 серий:</strong></p>
+<ul>
+<li><strong>1–2:</strong> мир и герои, главный конфликт.</li>
+<li><strong>3–4:</strong> нарастание, ставки растут.</li>
+<li><strong>5:</strong> крупное раскрытие и крючок на дальнейшие серии.</li>
+</ul>
+<p>Серии 1, 3 и 5 решают, подпишется ли человек. В них — самые сильные концовки.</p>
+<p><strong>Чередуйте обиду и расплату.</strong> Герою плохо → герой отвечает. Если долго только унижать героя без ответа, зритель уходит.</p>
+<div class="task"><b>📝 Задание</b><p> напишите по одному предложению — чем заканчивается каждая из 5 серий.</p></div></div></section>
+<section id="l4"><div class="num">Модуль 1 · Урок 4/7</div><h2>Серия на 90 секунд</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> скелет первой серии по секундам.</div>
+<p>90 секунд — лучшая длина для Reels: по разбору 2,7 млн роликов (Buffer, 2026) ролики 90–179 секунд получают больше охвата. Ролики длиннее 3 минут Instagram не показывает новым зрителям.</p>
+<p><strong>Скелет серии:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Секунды</th>
+<th>Что происходит</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–3</td>
+<td>Кадр или реплика посреди конфликта</td>
+<td>Без контекста понятно, что что-то не так?</td>
+</tr>
+<tr>
+<td>3–15</td>
+<td>Кто чего хочет и что мешает</td>
+<td>Ясна цель героя?</td>
+</tr>
+<tr>
+<td>15–60</td>
+<td>2–3 стычки, каждая меняет расклад сил</td>
+<td>Связаны словами «но» и «поэтому», а не «и потом»?</td>
+</tr>
+<tr>
+<td>60–80</td>
+<td>Поворот: новый факт</td>
+<td>Прежнее теперь видится иначе?</td>
+</tr>
+<tr>
+<td>последние 5–10</td>
+<td>Обрыв</td>
+<td>Это <strong>новая</strong> беда, а не отложенная старая?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Главное правило концовки:</strong> обрыв создаёт новую проблему. Плохо: «Слава решает поговорить с соседом». Хорошо: «Сосед заявляет, что ёлки были его, и требует долю».</p>
+<p>Обрывайте на пороге: дверь только открылась, фраза только началась.</p>
+<p><strong>Разбор: «Чужая жизнь», серия 5, часть 1</strong> (2 минуты, поэтому отрезки чуть длиннее).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Секунды</th>
+<th>Что происходит</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–14</td>
+<td>Катя по телефону: «Пусть твой Серёжа сходит с Аней… если мой муж придёт, нам потом в садик стыдно будет зайти»</td>
+<td>Крючок: мать зовёт чужого мужа вместо отца. Понятно без контекста</td>
+</tr>
+<tr>
+<td>14–20</td>
+<td>Мысль Славы: <em>«Этот шепелявый с шестого этажа? Даже он лучше меня»</em></td>
+<td>Ирония: зритель слышит, что думает герой</td>
+</tr>
+<tr>
+<td>24–37</td>
+<td>«Почему ты зовёшь чужого мужа?» — «Я её отец. Я пойду»</td>
+<td>Цель героя ясна</td>
+</tr>
+<tr>
+<td>51–76</td>
+<td>Аня стыдится его вида. Мысль: <em>«Всё пропил. Даже нормальные кроссовки»</em>. Катя: «Может, он вообще не придёт?»</td>
+<td><strong>Но:</strong> идти не в чем, в него не верят</td>
+</tr>
+<tr>
+<td>80–106</td>
+<td><em>«Осталось полторы тысячи…»</em> → «Давай я продам. С каждой ёлки мне двести» → продаёт</td>
+<td><strong>Поэтому:</strong> зарабатывает на ёлочном базаре</td>
+</tr>
+<tr>
+<td>110–117</td>
+<td>Продавец: «Денег нет, выручку уже отдал. Бери вон те три, кривые»</td>
+<td>Поворот: его обманули</td>
+</tr>
+<tr>
+<td>118–120</td>
+<td>Сосед: «Он и ёлки пропьёт!»</td>
+<td>Обрыв на <strong>новой</strong> беде: денег нет, вместо них три кривые ёлки, а все ждут, что он сорвётся</td>
+</tr>
+</tbody>
+</table></div>
+<p>На всю серию — около 200 слов. Обратите внимание: события связаны «но» и «поэтому», а не «и потом».</p>
+<div class="task"><b>📝 Задание</b><p> заполните таблицу для своей первой серии. Пока без реплик — только события.</p></div></div></section>
+<section id="l5"><div class="num">Модуль 1 · Урок 5/7</div><h2>Реплики и мысли героя</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> все реплики первой серии.</div>
+<p><strong>Сколько слов:</strong> 100–150 на 90-секундную серию. Остальное время — паузы, реакции, действие. Это ориентир: замерьте на своей озвучке.</p>
+<p><strong>Каждая реплика делает одно из трёх:</strong> раскрывает что-то, сдвигает расклад сил или поднимает ставки. Если не делает ничего — вычеркните.</p>
+<p><strong>Нельзя:</strong> герои говорят друг другу то, что оба и так знают, только чтобы это узнал зритель. В жизни так не разговаривают, и зритель это чувствует.</p>
+<ul>
+<li>Плохо: «Слава, ты же пьёшь уже пять лет и ни разу не был в садике».</li>
+<li>Хорошо: «Может, он вообще не придёт? Он же никогда не приходил». Та же информация, но поданная через упрёк, и в ней есть конфликт.</li>
+</ul>
+<p><strong>Мысли героя за кадром</strong> — сильный приём: они не требуют движения губ и открывают тайну героя. Используйте их для иронии, которую знает только зритель: Катя зовёт чужого мужа, а миллионер внутри Славы думает <em>«Этот шепелявый с шестого этажа? Даже он лучше меня»</em>. Не пересказывайте мыслями то, что зритель и так видит.</p>
+<p><strong>Субтитры:</strong> до 2 строк, до 32 знаков в строке. Мысли героя — курсивом.</p>
+<div class="task"><b>📝 Задание</b><p> напишите реплики первой серии. Прочитайте вслух с секундомером: уложились в 90 секунд?</p></div></div></section>
+<section id="l6"><div class="num">Модуль 1 · Урок 6/7</div><h2>Сценарий с нейросетью</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> сценарий первой серии, доведённый с ChatGPT.</div>
+<p>Исследования показывают: нейросеть заметно подтягивает текст новичка, но делает истории похожими друг на друга. Поэтому идея, герои и детали — ваши, а нейросеть помогает со структурой, вариантами и проверкой.</p>
+<p><strong>Не просите «напиши серию» одним запросом.</strong> Работайте по шагам.</p>
+<p><strong>Шаг 1. Дайте контекст</strong> — скопируйте и заполните:</p>
+<div class="code"><pre>Ты — сценарист вертикальных мини-сериалов для Reels.
+Формат: серия 90 секунд, вертикальное видео, ИИ-анимация, озвучка нейросетью.
+Идея: [ваша фраза из урока 1]
+Герои: [карточки из урока 2]
+Тон: [например: драмеди, смешно и трогательно]
+Концовки первых 5 серий: [из урока 3]
+Пока ничего не пиши. Задай мне 5 вопросов, которых тебе не хватает.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Шаг 2. Варианты, а не один ответ:</strong></p>
+<div class="code"><pre>Предложи 5 вариантов первых 3 секунд серии 1. Каждый — кадр посреди конфликта, понятный без контекста.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Шаг 3. Скелет:</strong></p>
+<div class="code"><pre>Распиши серию 1 по секундам: 0–3, 3–15, 15–60, 60–80, концовка. Связывай события словами «но» и «поэтому». Концовка — новая проблема, а не отложенная.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Шаг 4. Реплики:</strong></p>
+<div class="code"><pre>Напиши реплики. Каждая короче 12 слов. Герои не называют свои чувства и не объясняют сюжет. Всего 100–150 слов.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Шаг 5. Проверка:</strong></p>
+<div class="code"><pre>Проверь сценарий по списку и укажи слабые места, ничего не переписывая:
+— каждая реплика раскрывает, сдвигает силы или поднимает ставки?
+— есть ли объяснение сюжета?
+— первые 3 секунды понятны без контекста?
+— концовка создаёт новую проблему?</pre><button class="copy">Скопировать</button></div>
+<p>Правьте точечно: «перепиши только концовку», «сделай реплику Кати злее». Из переписанного берите лучшее, остальное выбрасывайте.</p>
+<p><strong>Шаг 6. Финальная правка — руками.</strong> Прочитайте сценарий вслух и сами исправьте всё, что не нравится: фразу, которую ваш герой так бы не сказал, слишком гладкую шутку, лишнее слово. Не просите нейросеть переписать ещё раз — так текст становится только общее. Последнее слово всегда за вами: именно ваши правки делают сериал непохожим на тысячи других.</p>
+<div class="task"><b>📝 Задание</b><p> пройдите шаги 1–6 для своей первой серии.</p></div></div></section>
+<section id="l7"><div class="num">Модуль 1 · Урок 7/7</div><h2>Раскадровка</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> таблица кадров первой серии — по ней вы будете рисовать и озвучивать в следующих модулях.</div>
+<p>На 90-секундную серию нужно примерно 20–30 кадров по 3–4 секунды. Это оценка, а не правило.</p>
+<p><strong>Таблица раскадровки:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Сек</th>
+<th>План</th>
+<th>Кто в кадре</th>
+<th>Где</th>
+<th>Действие</th>
+<th>Реплика</th>
+<th>Эмоция</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>крупно</td>
+<td>Слава</td>
+<td>рынок</td>
+<td>смотрит на продавца</td>
+<td>—</td>
+<td>злость</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>крупно</td>
+<td>продавец</td>
+<td>рынок</td>
+<td>качает головой</td>
+<td>«Денег нет»</td>
+<td>наглость</td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Настоящая раскадровка: «Чужая жизнь», серия 5, часть 1.</strong></p>
+<p class="pic"><img loading="lazy" alt="Раскадровка серии 5, часть 1" src="img/m1_storyboard.jpg" /></p>
+<p>30 кадров на 2 минуты, 2 места действия: кухня и ёлочный базар.</p>
+<ul>
+<li><strong>15 кадров «говорит»</strong> — герой оживлён и говорит, губы двигаются под голос.</li>
+<li><strong>15 стоп-кадров</strong> — картинка с медленным наездом камеры, поверх звучит мысль героя или идёт пауза. Они в разы дешевле видео, а зритель этого не замечает.</li>
+</ul>
+<p>Первая сцена той же серии в виде таблицы:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Тип</th>
+<th>Кто в кадре</th>
+<th>Реплика</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>говорит</td>
+<td>Катя с телефоном</td>
+<td>«Пусть твой Серёжа сходит с Аней»</td>
+</tr>
+<tr>
+<td>2</td>
+<td>стоп-кадр</td>
+<td>Слава и Катя на кухне</td>
+<td>Катя: «…если мой муж придёт, нам потом в садик стыдно будет зайти»</td>
+</tr>
+<tr>
+<td>3</td>
+<td>стоп-кадр</td>
+<td>Слава крупно</td>
+<td><em>«Этот шепелявый с шестого этажа? Даже он лучше меня»</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>стоп-кадр</td>
+<td>Катя крупно</td>
+<td><em>«Слышал. Сейчас начнётся»</em></td>
+</tr>
+<tr>
+<td>5</td>
+<td>говорит</td>
+<td>Слава</td>
+<td>«Почему ты зовёшь чужого мужа?»</td>
+</tr>
+<tr>
+<td>6</td>
+<td>говорит</td>
+<td>Катя</td>
+<td>«Слав, там все будут. Все мамы»</td>
+</tr>
+<tr>
+<td>7</td>
+<td>стоп-кадр</td>
+<td>Слава крупно</td>
+<td><em>«Она до сих пор ждёт, что он ударит»</em></td>
+</tr>
+<tr>
+<td>8</td>
+<td>говорит</td>
+<td>Слава</td>
+<td>«Я её отец. Я пойду»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Разговор двоих — это кадр одного, потом кадр другого. Мысли героев идут на стоп-кадрах: губам не нужно двигаться.</p>
+<p><strong>Пишите раскадровку в обход слабых мест нейросетей.</strong> Так серия выйдет дешевле:</p>
+<ul>
+<li><strong>Один герой в кадре.</strong> Разговор двоих — это кадр одного, потом кадр другого.</li>
+<li><strong>Одно действие на кадр.</strong> «Поворачивается и улыбается», а не «встаёт, идёт, открывает дверь».</li>
+<li><strong>Меньше мест действия.</strong> Каждая новая локация — новый лист-образец и новые генерации.</li>
+<li><strong>Без мелкой работы руками и драк.</strong> Показывайте результат, а не процесс: кадр «тянет ёлку» → кадр «держит ёлку».</li>
+<li><strong>Надписи, экраны телефонов, вывески</strong> ставьте на монтаже, а не генерируйте.</li>
+<li><strong>Крупные планы.</strong> Вертикаль любит лица, общий план — только чтобы показать место.</li>
+</ul>
+<div class="task"><b>📝 Задание</b><p> заполните таблицу для первой серии. Попросите нейросеть: «Разбей сценарий на кадры по этой таблице» — и проверьте её по списку выше.</p></div></div></section>
+<section id="mist"><div class="num">Модуль 1</div><h2>Частые ошибки</h2>
+<div class="doc"><ul>
+<li><strong>Долгая раскачка.</strong> Первые 10 секунд объясняют, кто есть кто. → Начните посреди конфликта, объяснения — по ходу.</li>
+<li><strong>Концовка «решил что-то сделать».</strong> → Концовка — новая беда.</li>
+<li><strong>Много героев и мест.</strong> → До 5 героев, 2–3 локации на серию.</li>
+<li><strong>Сценарий целиком от нейросети.</strong> → Идея и детали ваши, нейросеть — для вариантов и проверки.</li>
+<li><strong>Сразу в генерацию.</strong> → Сначала таблица кадров: правка в ней бесплатная.</li>
+</ul></div></section>
+<section id="check"><div class="num">Модуль 1</div><h2>Самопроверка</h2>
+<div class="doc"><ul>
+<li class="chk"><label><input type="checkbox"><span>Идея помещается в одну фразу, и в ней виден конфликт.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>У каждого героя есть желание, препятствие и примета.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Написаны концовки 5 серий, каждая — новая проблема.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Первые 3 секунды серии 1 понятны без контекста.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Серия 1 укладывается в 90 секунд при чтении вслух.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>В раскадровке в каждом кадре один герой и одно действие.</span></label></li>
+</ul>
+<p><strong>Итог:</strong> у вас есть идея, сезон в концовках и первая серия на бумаге. Дальше — модуль 2: нарисуем ваших героев так, чтобы они были одинаковыми в каждом кадре.</p></div></section>
+<section id="end">
+  <div class="card main"><b>Модуль пройден?</b> Напишите в боте, что получилось и что было непонятно: это поможет сделать следующие модули лучше.</div>
+  <a class="btn gold" id="fbBtn" href="https://t.me/brrooks_bot?start=feedback" style="text-decoration:none">✍️ Обратная связь</a>
+  <a class="btn ghost" id="supBtn" href="https://t.me/brrooks_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
+  <a class="btn ghost" href="index.html" style="text-decoration:none;margin-top:10px">← К введению</a>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
+const $ = s => document.querySelector(s);
+const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
+const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
+  if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html") } }
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  const t = b.previousElementSibling.innerText;
+  try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
+  b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
+document.querySelectorAll("#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
+boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
+  if (boxes.every(x => x.checked)) toast("🎉 Модуль 1 пройден!") } });
+const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
+function onScroll(){
+  const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+  let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
+  pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
+  try { localStorage.setItem("m1pos", cur) } catch(e){}
+}
+addEventListener("scroll", onScroll, {passive:true}); onScroll();
+const last = localStorage.getItem("m1pos");
+if (last && last !== "why" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
+</script>
+</body>
+</html>

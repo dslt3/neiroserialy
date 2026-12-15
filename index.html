@@ -140,7 +140,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
 <nav class="toc" id="toc">
   <a href="#skills">Что умеете</a><a href="#about">Кто я</a><a href="#why">Почему сейчас</a>
-  <a href="#cost">Стоимость</a><a href="#program">Программа</a><a href="#faq">Сомнения</a><a href="#next">Что дальше</a>
+  <a href="#cost">Стоимость</a><a href="#program">Программа</a><a href="m1.html" style="color:#1a1405;background:var(--ok);border-color:var(--ok)">Модуль 1 →</a><a href="#faq">Сомнения</a><a href="#next">Что дальше</a>
 </nav>
 
 <main class="wrap">
@@ -227,7 +227,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   <h2>Что внутри курса</h2>
   <div class="timeline">
     <div class="mod open reveal"><div class="dot">0</div><div><b>Введение</b><span>Вы здесь 👋</span></div></div>
-    <div class="mod reveal"><div class="dot">1</div><div><b>Сценарий и раскадровка <i class="soon">СКОРО</i></b><span>Научитесь писать цепляющие сценарии, которые заинтересуют зрителя с первых секунд</span></div></div>
+    <a class="mod open reveal" href="m1.html" style="text-decoration:none;color:inherit"><div class="dot">1</div><div><b>Сценарий и раскадровка <i class="soon" style="color:var(--ok);border-color:var(--ok)">ОТКРЫТ</i></b><span>Научитесь писать цепляющие сценарии, которые заинтересуют зрителя с первых секунд</span></div></a>
     <div class="mod reveal"><div class="dot">2</div><div><b>Персонажи и стиль <i class="soon">СКОРО</i></b><span>Создадите своих героев и научитесь сохранять их одинаковыми в каждом кадре и каждой серии</span></div></div>
     <div class="mod reveal"><div class="dot">3</div><div><b>Озвучка <i class="soon">СКОРО</i></b><span>Научитесь озвучивать героев своим или нейросетевым голосом, с живыми эмоциями</span></div></div>
     <div class="mod reveal"><div class="dot">4</div><div><b>Генерация видео <i class="soon">СКОРО</i></b><span>Научитесь оживлять кадры: герои говорят и двигаются так, как вы пожелаете</span></div></div>
@@ -235,6 +235,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     <div class="mod reveal"><div class="dot">6</div><div><b>Автоматизация <i class="soon">СКОРО</i></b><span>Научитесь отдавать рутину нейросетям, чтобы новая серия собиралась за вечер</span></div></div>
     <div class="mod reveal"><div class="dot">7</div><div><b>Практика <i class="soon">СКОРО</i></b><span>Сделаете свою первую серию от начала до конца и получите чек-лист для всех следующих</span></div></div>
   </div>
+  <a class="btn gold" href="m1.html" style="text-decoration:none;margin:14px 0">📖 Открыть модуль 1</a>
   <p class="muted">Весь курс построен на реальном сериале «Чужая жизнь». Миллионер Глеб после аварии просыпается в теле Славы, пьющего отца семейства с долгами. Вы увидите каждое решение изнутри: от первого листа персонажа до выгрузки в Reels.</p>
 </section>
 
@@ -253,6 +254,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   <div class="num">Введение · 7/7</div>
   <h2>Что дальше</h2>
   <p class="lead">Курс сейчас в работе. Новые модули будут появляться здесь по мере готовности: следите за обновлениями.</p>
+  <a class="btn gold" href="m1.html" style="text-decoration:none;margin:14px 0">📖 Модуль 1. Сценарий и раскадровка</a>
   <div class="card main reveal">🎁 <b>Весь материал курса — абсолютно бесплатный.</b> Учитесь в своём темпе, возвращайтесь к урокам сколько угодно.</div>
 
   <div class="offer reveal">
@@ -309,7 +311,7 @@ $("#payContact").onclick = e => { e.preventDefault(); const u = "https://t.me/" 
 $("#soundBtn").onclick = () => { const v=$("#heroVideo"); v.muted=!v.muted; if(!v.muted){v.currentTime=0; v.play()} $("#soundBtn").textContent = v.muted?"🔇 Со звуком":"🔊 Звук включён"; haptic() };
 
 // reading progress + active pill + main button
-const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
+const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a[href^='#']")];
 function onScroll(){
   const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
   let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
