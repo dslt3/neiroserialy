@@ -529,8 +529,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 </ul>
 <p><strong>Итог:</strong> у вас есть идея, сезон в концовках и первая серия на бумаге. Дальше — модуль 2: нарисуем ваших героев так, чтобы они были одинаковыми в каждом кадре.</p></div></section>
 <section id="end">
-  <div class="card main"><b>Модуль пройден?</b> Напишите в боте, что получилось и что было непонятно: это поможет сделать следующие модули лучше.</div>
-  <a class="btn gold" id="fbBtn" href="https://t.me/neiroserial_test_bot?start=feedback" style="text-decoration:none">✍️ Обратная связь</a>
+  <div class="card main"><b>Закончили модуль?</b> Нажмите кнопку ниже, чтобы сохранить результат в боте. Если Telegram покажет кнопку «Запустить», нажмите её.</div>
+  <a class="btn gold" id="finishBtn" href="https://t.me/neiroserial_test_bot?start=finish_m1" style="text-decoration:none">✅ Завершить модуль 1</a>
+  <a class="btn ghost" id="fbBtn" href="https://t.me/neiroserial_test_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
   <a class="btn ghost" id="supBtn" href="https://t.me/neiroserial_test_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
   <a class="btn ghost" href="index.html" style="text-decoration:none;margin-top:10px">← К введению</a>
 </section>
@@ -547,10 +548,10 @@ document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
   const t = b.previousElementSibling.innerText;
   try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
   b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
-document.querySelectorAll("#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+document.querySelectorAll("#finishBtn,#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
 const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
 boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
-  if (boxes.every(x => x.checked)) toast("🎉 Модуль 1 пройден!") } });
+  if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
 const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
 function onScroll(){
   const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
