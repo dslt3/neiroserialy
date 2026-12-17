@@ -149,6 +149,10 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   .chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
   .chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
   .chk input:checked+span{color:var(--muted);text-decoration:line-through}
+  .poll{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border:1px solid rgba(255,206,70,.35);border-radius:16px;padding:14px 16px;margin:16px 0}
+  .poll p{margin:6px 0 12px}
+  .pollbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pollbtns .btn{text-decoration:none;font-size:14.5px;padding:12px 8px}
   .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
   </style>
   </head>
@@ -548,7 +552,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     const t = b.previousElementSibling.innerText;
     try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
     b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
-  document.querySelectorAll("#finishBtn,#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+  document.querySelectorAll("#finishBtn,#fbBtn,#supBtn,a.tg").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
   const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
   boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
     if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
