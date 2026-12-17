@@ -123,9 +123,16 @@ tr:last-child td{border-bottom:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0 0}
+.qbtn{display:block;text-decoration:none;background:var(--card);border:1px solid rgba(67,209,122,.4);border-radius:16px;padding:10px 12px}
+.qbtn b{display:block;color:var(--ok);font-size:15px}.qbtn span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
+<script>(function(){var q=new URLSearchParams(location.search),ok=["m1.html","m2.html"];
+function go(l){if(l&&ok.indexOf(l)>=0)location.replace(l)}
+try{if(q.has("home")){localStorage.setItem("lastPage","index.html");var t=window.Telegram&&Telegram.WebApp;if(t&&t.CloudStorage)t.CloudStorage.setItem("lastPage","index.html")}
+else{var l=localStorage.getItem("lastPage");if(l)go(l);else{var t=window.Telegram&&Telegram.WebApp;if(t&&t.CloudStorage)t.CloudStorage.getItem("lastPage",function(e,v){if(!e&&scrollY<50)go(v)})}}}catch(e){}})()</script>
 <div class="progress" id="progress"></div>
 
 <header class="hero">
@@ -137,10 +144,11 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     <p>Свой ИИ-сериал на одном компьютере: без актёров, камеры и студии.</p>
   </div>
 </header>
+<div class="wrap"><div class="quick"><a class="qbtn" href="m1.html"><b>📖 Модуль 1</b><span>Сценарий и раскадровка</span></a><a class="qbtn" href="m2.html"><b>📖 Модуль 2</b><span>Персонажи и стиль</span></a></div></div>
 
 <nav class="toc" id="toc">
   <a href="#skills">Что умеете</a><a href="#about">Кто я</a><a href="#why">Почему сейчас</a>
-  <a href="#cost">Стоимость</a><a href="#program">Программа</a><a href="m1.html?v=m1done1" style="color:#1a1405;background:var(--ok);border-color:var(--ok)">Модуль 1 →</a><a href="#faq">Сомнения</a><a href="#next">Что дальше</a>
+  <a href="#cost">Стоимость</a><a href="#program">Программа</a><a href="m1.html?v=m1done1" style="color:#1a1405;background:var(--ok);border-color:var(--ok)">Модуль 1 →</a><a href="m2.html" style="color:#1a1405;background:var(--ok);border-color:var(--ok)">Модуль 2 →</a><a href="#faq">Сомнения</a><a href="#next">Что дальше</a>
 </nav>
 
 <main class="wrap">
@@ -219,7 +227,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   <div class="timeline">
     <div class="mod open reveal"><div class="dot">0</div><div><b>Введение</b><span>Вы здесь 👋</span></div></div>
     <a class="mod open reveal" href="m1.html?v=m1done1" style="text-decoration:none;color:inherit"><div class="dot">1</div><div><b>Сценарий и раскадровка <i class="soon" style="color:var(--ok);border-color:var(--ok)">ОТКРЫТ</i></b><span>Научитесь писать цепляющие сценарии, которые заинтересуют зрителя с первых секунд</span></div></a>
-    <div class="mod reveal"><div class="dot">2</div><div><b>Персонажи и стиль <i class="soon">СКОРО</i></b><span>Создадите своих героев и научитесь сохранять их одинаковыми в каждом кадре и каждой серии</span></div></div>
+    <a class="mod open reveal" href="m2.html" style="text-decoration:none;color:inherit"><div class="dot">2</div><div><b>Персонажи и стиль <i class="soon" style="color:var(--ok);border-color:var(--ok)">ОТКРЫТ</i></b><span>Создадите своих героев и научитесь сохранять их одинаковыми в каждом кадре и каждой серии</span></div></a>
     <div class="mod reveal"><div class="dot">3</div><div><b>Озвучка <i class="soon">СКОРО</i></b><span>Научитесь озвучивать героев своим или нейросетевым голосом, с живыми эмоциями</span></div></div>
     <div class="mod reveal"><div class="dot">4</div><div><b>Генерация видео <i class="soon">СКОРО</i></b><span>Научитесь оживлять кадры: герои говорят и двигаются так, как вы пожелаете</span></div></div>
     <div class="mod reveal"><div class="dot">5</div><div><b>Монтаж и проверка <i class="soon">СКОРО</i></b><span>Научитесь собирать серию: наезды камеры, субтитры, музыка и ровный звук</span></div></div>
@@ -246,6 +254,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   <h2>Что дальше</h2>
   <p class="lead">Курс сейчас в работе. Новые модули будут появляться здесь по мере готовности: следите за обновлениями.</p>
   <a class="btn gold" href="m1.html?v=m1done1" style="text-decoration:none;margin:14px 0">📖 Модуль 1. Сценарий и раскадровка</a>
+  <a class="btn gold" href="m2.html" style="text-decoration:none;margin:14px 0">🧑‍🎨 Модуль 2. Персонажи и стиль</a>
   <div class="card main reveal">🎁 <b>Весь материал курса — абсолютно бесплатный.</b> Учитесь в своём темпе, возвращайтесь к урокам сколько угодно.</div>
 
   <div class="offer reveal">
