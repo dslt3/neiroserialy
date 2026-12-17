@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Модуль 1. Сценарий и раскадровка</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
+  <html lang="ru">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Модуль 1. Сценарий и раскадровка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
 :root{
   --bg:#0c0d12; --bg2:#14161e; --card:#171a23; --line:rgba(255,255,255,.08);
   --text:#f3f1ea; --muted:#a3a3ad; --gold:#ffce46; --gold2:#ff9f2e; --ok:#43d17a;
@@ -124,41 +124,41 @@ tr:last-child td{border-bottom:0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
-.top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
-.top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
-.mhead{padding:10px 0 4px}
-.mhead h1{margin:10px 0 6px}
-.doc p,.doc li{color:#e3e1d9}
-.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
-.doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}
-.doc blockquote p{margin:0}
-.doc em{color:#fff}
-.tbl{overflow-x:auto;margin:12px -16px;padding:0 16px}
-.doc table{min-width:100%;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
-.doc th{text-align:left;padding:10px 8px;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
-.doc td{padding:9px 8px;vertical-align:top}
-.doc td:last-child{text-align:left;color:inherit;font-weight:400;white-space:normal}
-.code{position:relative;margin:12px 0}
-.code pre{margin:0;background:#0f1117;border:1px solid var(--line);border-radius:14px;padding:14px 14px 48px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e8e6df}
-.copy{position:absolute;right:10px;bottom:10px;background:var(--gold);color:#1a1405;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.pic img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
-.task{background:linear-gradient(135deg,rgba(67,209,122,.15),rgba(67,209,122,.04));border:1px solid rgba(67,209,122,.35);border-radius:16px;padding:12px 16px;margin:16px 0}
-.task p{margin:4px 0 0}
-.result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 14px;font-size:15px}
-.chk{list-style:none;margin-left:-22px}
-.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
-.chk input:checked+span{color:var(--muted);text-decoration:line-through}
-.done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
-</style>
-</head>
-<body>
-<div class="progress" id="progress"></div>
-<div class="top"><a href="index.html">← Введение</a></div>
-<main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 1</span><h1>Сценарий и раскадровка</h1></div></main>
-<nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
-<main class="wrap">
-<section id="why"><div class="num">Модуль 1</div><h2>Зачем этот модуль</h2>
+  .top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
+  .top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+  .mhead{padding:10px 0 4px}
+  .mhead h1{margin:10px 0 6px}
+  .doc p,.doc li{color:#e3e1d9}
+  .doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
+  .doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}
+  .doc blockquote p{margin:0}
+  .doc em{color:#fff}
+  .tbl{overflow-x:auto;margin:12px -16px;padding:0 16px}
+  .doc table{min-width:100%;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+  .doc th{text-align:left;padding:10px 8px;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .doc td{padding:9px 8px;vertical-align:top}
+  .doc td:last-child{text-align:left;color:inherit;font-weight:400;white-space:normal}
+  .code{position:relative;margin:12px 0}
+  .code pre{margin:0;background:#0f1117;border:1px solid var(--line);border-radius:14px;padding:14px 14px 48px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e8e6df}
+  .copy{position:absolute;right:10px;bottom:10px;background:var(--gold);color:#1a1405;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .pic img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .task{background:linear-gradient(135deg,rgba(67,209,122,.15),rgba(67,209,122,.04));border:1px solid rgba(67,209,122,.35);border-radius:16px;padding:12px 16px;margin:16px 0}
+  .task p{margin:4px 0 0}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 14px;font-size:15px}
+  .chk{list-style:none;margin-left:-22px}
+  .chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+  .chk input:checked+span{color:var(--muted);text-decoration:line-through}
+  .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
+  </style>
+  </head>
+  <body>
+  <div class="progress" id="progress"></div>
+  <div class="top"><a href="index.html">← Введение</a></div>
+  <main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 1</span><h1>Сценарий и раскадровка</h1></div></main>
+  <nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
+  <main class="wrap">
+  <section id="why"><div class="num">Модуль 1</div><h2>Зачем этот модуль</h2>
 <div class="doc"><p>Зритель решает за 2–3 секунды, смотреть серию или листать дальше. Красивая картинка его не держит: держит вопрос «а что будет дальше?».</p>
 <p>Сценарий — самая дешёвая часть сериала: он стоит 0 ₽. И самая дорогая, если её пропустить. Каждая сцена, которую вы сгенерировали «на ощупь» и потом выбросили, — это потраченные деньги. Переписать сцену в сценарии — бесплатно. Переделать её, когда видео уже сгенерировано, — заново платить за каждую секунду.</p>
 <p>Без сценария получается набор красивых кадров, которые никто не досматривает. Со сценарием каждая серия заканчивается так, что зритель ждёт следующую и подписывается.</p>
@@ -528,40 +528,41 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 <li class="chk"><label><input type="checkbox"><span>В раскадровке в каждом кадре один герой и одно действие.</span></label></li>
 </ul>
 <p><strong>Итог:</strong> у вас есть идея, сезон в концовках и первая серия на бумаге. Дальше — модуль 2: нарисуем ваших героев так, чтобы они были одинаковыми в каждом кадре.</p></div></section>
-<section id="end">
-  <div class="card main"><b>Закончили модуль?</b> Нажмите кнопку ниже, чтобы сохранить результат в боте. Если Telegram покажет кнопку «Запустить», нажмите её.</div>
-  <a class="btn gold" id="finishBtn" href="https://t.me/neiroserial_test_bot?start=finish_m1" style="text-decoration:none">✅ Завершить модуль 1</a>
-  <a class="btn ghost" id="fbBtn" href="https://t.me/neiroserial_test_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
-  <a class="btn ghost" id="supBtn" href="https://t.me/neiroserial_test_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
-  <a class="btn ghost" href="index.html" style="text-decoration:none;margin-top:10px">← К введению</a>
-</section>
-</main>
-<div class="toast" id="toast"></div>
-<script>
-const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
-const $ = s => document.querySelector(s);
-const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
-const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
-  if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html") } }
-document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
-  const t = b.previousElementSibling.innerText;
-  try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
-  b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
-document.querySelectorAll("#finishBtn,#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
-const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
-boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
-  if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
-const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
-function onScroll(){
-  const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
-  let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
-  pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
-  try { localStorage.setItem("m1pos", cur) } catch(e){}
-}
-addEventListener("scroll", onScroll, {passive:true}); onScroll();
-const last = localStorage.getItem("m1pos");
-if (last && last !== "why" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
-</script>
-</body>
-</html>
+  <section id="end">
+    <div class="card main"><b>Закончили модуль?</b> Нажмите кнопку ниже, чтобы сохранить результат в боте. Если Telegram покажет кнопку «Запустить», нажмите её.</div>
+    <a class="btn gold" id="finishBtn" href="https://t.me/neiroserial_test_bot?start=finish_m1" style="text-decoration:none">✅ Завершить модуль 1</a>
+    <a class="btn ghost" id="fbBtn" href="https://t.me/neiroserial_test_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
+    <a class="btn ghost" id="supBtn" href="https://t.me/neiroserial_test_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
+    <a class="btn ghost" href="index.html" style="text-decoration:none;margin-top:10px">← К введению</a>
+  </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+  const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
+  const $ = s => document.querySelector(s);
+  const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
+  const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
+    if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html") } }
+  document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+    const t = b.previousElementSibling.innerText;
+    try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
+    b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
+  document.querySelectorAll("#finishBtn,#fbBtn,#supBtn").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+  const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
+    if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
+  const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
+  function onScroll(){
+    const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+    let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
+    pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
+    try { localStorage.setItem("m1pos", cur) } catch(e){}
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  const last = localStorage.getItem("m1pos");
+  if (last && last !== "why" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
+  </script>
+  </body>
+  </html>
+  
