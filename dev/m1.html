@@ -126,6 +126,9 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
   .top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
   .top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+  .top{justify-content:space-between}.mods{display:flex;gap:6px}
+  .mods a{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13.5px}
+  .mods a.on{background:var(--ok);border-color:var(--ok);color:#0c1a10}
   .mhead{padding:10px 0 4px}
   .mhead h1{margin:10px 0 6px}
   .doc p,.doc li{color:#e3e1d9}
@@ -158,7 +161,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   </head>
   <body>
   <div class="progress" id="progress"></div>
-  <div class="top"><a href="index.html">← Введение</a></div>
+  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="on">Модуль 1</a><a href="m2.html" class="">Модуль 2</a></span></div>
   <main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 1</span><h1>Сценарий и раскадровка</h1></div></main>
   <nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#l7">Урок 7</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
   <main class="wrap">
@@ -537,7 +540,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     <a class="btn gold" id="finishBtn" href="https://t.me/neiroserial_test_bot?start=finish_m1" style="text-decoration:none">✅ Завершить модуль 1</a>
     <a class="btn ghost" id="fbBtn" href="https://t.me/neiroserial_test_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
     <a class="btn ghost" id="supBtn" href="https://t.me/neiroserial_test_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
-    <a class="btn ghost" href="index.html" style="text-decoration:none;margin-top:10px">← К введению</a>
+    <a class="btn ghost" href="index.html?home=1" style="text-decoration:none;margin-top:10px">← К введению</a>
   </section>
   </main>
   <div class="toast" id="toast"></div>
@@ -547,12 +550,13 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
   const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
   if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
-    if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html") } }
+    if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html?home=1") } }
   document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
     const t = b.previousElementSibling.innerText;
     try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
     b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
   document.querySelectorAll("#finishBtn,#fbBtn,#supBtn,a.tg").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+  try { localStorage.setItem("lastPage_dev", "m1.html"); if (tg && tg.CloudStorage) tg.CloudStorage.setItem("lastPage", "m1.html") } catch(e) {}
   const K = "m1chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
   boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
     if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });

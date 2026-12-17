@@ -123,9 +123,16 @@ tr:last-child td{border-bottom:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:14px 0 0}
+.qbtn{display:block;text-decoration:none;background:var(--card);border:1px solid rgba(67,209,122,.4);border-radius:16px;padding:10px 12px}
+.qbtn b{display:block;color:var(--ok);font-size:15px}.qbtn span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
+<script>(function(){var q=new URLSearchParams(location.search),ok=["m1.html","m2.html"];
+function go(l){if(l&&ok.indexOf(l)>=0)location.replace(l)}
+try{if(q.has("home")){localStorage.setItem("lastPage_dev","index.html");var t=window.Telegram&&Telegram.WebApp;if(t&&t.CloudStorage)t.CloudStorage.setItem("lastPage","index.html")}
+else{var l=localStorage.getItem("lastPage_dev");if(l)go(l);else{var t=window.Telegram&&Telegram.WebApp;if(t&&t.CloudStorage)t.CloudStorage.getItem("lastPage",function(e,v){if(!e&&scrollY<50)go(v)})}}}catch(e){}})()</script>
 <div class="progress" id="progress"></div>
 
 <header class="hero">
@@ -137,6 +144,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     <p>Свой ИИ-сериал на одном компьютере: без актёров, камеры и студии.</p>
   </div>
 </header>
+<div class="wrap"><div class="quick"><a class="qbtn" href="m1.html"><b>📖 Модуль 1</b><span>Сценарий и раскадровка</span></a><a class="qbtn" href="m2.html"><b>📖 Модуль 2</b><span>Персонажи и стиль</span></a></div></div>
 
 <nav class="toc" id="toc">
   <a href="#skills">Что умеете</a><a href="#about">Кто я</a><a href="#why">Почему сейчас</a>
