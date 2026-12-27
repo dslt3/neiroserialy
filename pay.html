@@ -156,12 +156,15 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   .poll p{margin:6px 0 12px}
   .pollbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .pollbtns .btn{text-decoration:none;font-size:14.5px;padding:12px 8px}
+  .auds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
+  .aud{margin:10px 0 0}.aud span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}.aud.best span{color:var(--ok);font-weight:700}
+  .aud audio{width:100%;height:40px;display:block;color-scheme:dark}
   .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
   </style>
   </head>
   <body>
   <div class="progress" id="progress"></div>
-  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">Модуль 1</a><a href="m2.html" class="">Модуль 2</a></span></div>
+  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">1</a><a href="m2.html" class="">2</a><a href="m3.html" class="">3</a></span></div>
   <main class="wrap"><div class="mhead"><span class="chip">💳 Гайд</span><h1>Как оплатить ChatGPT и другие зарубежные нейросети из России</h1><div class="doc"><p>Российские карты ChatGPT, Claude и другие зарубежные нейросети не принимают. Рабочих способов три: криптокарта, посредник и своя зарубежная карта. Разберём каждый на одном примере: <strong>подписка ChatGPT Plus за 20 $ в месяц</strong>. По курсу Центробанка это около 1 650 ₽.</p></div></div></main>
   <nav class="toc" id="toc"><a href="#w1">Криптокарта</a><a href="#w2">Посредники</a><a href="#w3">Своя карта</a><a href="#sum">Итог</a></nav>
   <main class="wrap">
@@ -303,7 +306,6 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
     b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
   document.querySelectorAll("#finishBtn,#fbBtn,#supBtn,a.tg").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
-  document.querySelectorAll('.doc a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
   const K = "mpaychk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
   boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
     if (boxes.every(x => x.checked)) toast("Всё проверено 👍") } });
@@ -315,8 +317,12 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
     try { localStorage.setItem("mpaypos", cur) } catch(e){}
   }
   addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () => document.querySelectorAll("audio").forEach(b => { if (b !== a) b.pause() })));
+  document.querySelectorAll('.doc a[href^="http"]:not(.tg)').forEach(a => { a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
+  const want = document.getElementById(new URLSearchParams(location.search).get("s") || "");
+  if (want) setTimeout(() => want.scrollIntoView(), 300);
   const last = localStorage.getItem("mpaypos");
-  if (last && last !== "w1" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
+  if (!want && last && last !== "w1" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
   </script>
   </body>
   </html>

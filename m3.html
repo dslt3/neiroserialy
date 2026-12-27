@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+  <html lang="ru">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Модуль 3. Озвучка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+:root{
+  --bg:#0c0d12; --bg2:#14161e; --card:#171a23; --line:rgba(255,255,255,.08);
+  --text:#f3f1ea; --muted:#a3a3ad; --gold:#ffce46; --gold2:#ff9f2e; --ok:#43d17a;
+  --r:20px; --safe-top: var(--tg-content-safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-x:hidden}
+a{color:var(--gold)}
+b,strong{color:#fff}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:50;transition:width .1s}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{position:relative;height:min(118vw,620px,56vh);min-height:300px;overflow:hidden;border-radius:0 0 28px 28px}
+.hero video,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,18,.1) 30%,rgba(12,13,18,.65) 62%,var(--bg) 100%)}
+.hero .in{position:absolute;left:0;right:0;bottom:22px;z-index:2;padding:0 20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1a1405;font-weight:800;font-size:12px;letter-spacing:.06em;padding:5px 11px;border-radius:99px;text-transform:uppercase}
+h1{font-size:clamp(28px,8.4vw,46px);line-height:1.04;margin:12px 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:#ddd;font-size:16px}
+.sound{position:absolute;z-index:3;right:14px;top:calc(14px + var(--safe-top));background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:14px}
+
+/* nav pills */
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 75%,transparent)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-size:14px;font-weight:600;transition:.2s}
+.toc a.on{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+
+/* sections */
+section{padding:26px 0 8px;scroll-margin-top:58px}
+.num{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:clamp(22px,6.4vw,27px);overflow-wrap:break-word;line-height:1.15;margin:6px 0 14px;font-weight:850;letter-spacing:-.01em}
+.banner{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);display:block;margin:4px 0 16px;background:var(--bg2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+.lead{font-size:17px;color:#e9e7df}
+.muted{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.on{opacity:1;transform:none}
+
+.skills{display:grid;gap:10px;margin:14px 0}
+.skill{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.skill .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(255,206,70,.22),rgba(255,159,46,.08))}
+.skill b{display:block;font-size:16px;margin-bottom:2px}
+.skill span{color:var(--muted);font-size:14.5px}
+.main{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border-color:rgba(255,206,70,.35)}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:6px -16px 0;padding:4px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery figure{flex:none;width:38%;max-width:180px;margin:0;scroll-snap-align:start;position:relative}
+.gallery img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block}
+.gallery figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,5.4vw,24px);white-space:nowrap;color:var(--gold);font-weight:900;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin:10px 0}
+details.more{margin-top:10px}
+details.more summary{color:var(--gold);font-weight:700;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+.why{display:grid;gap:10px}
+.why .card{margin:0;display:flex;gap:14px}
+.why .e{font-size:28px;line-height:1}
+
+.compare{margin:16px 0}
+.row{margin:12px 0}
+.row .l{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
+.track{height:14px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.f1{background:linear-gradient(90deg,#ff6a5a,#ff9f2e)}
+.f2{background:linear-gradient(90deg,var(--ok),#9be36b)}
+.badge{display:inline-block;background:rgba(67,209,122,.15);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;color:var(--gold);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.timeline{position:relative;margin:10px 0 0;padding-left:8px}
+.mod{position:relative;display:flex;gap:14px;padding:10px 0}
+.mod:before{content:"";position:absolute;left:19px;top:48px;bottom:-10px;width:2px;background:var(--line)}
+.mod:last-child:before{display:none}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--bg2);border:2px solid var(--line);z-index:1}
+.mod.open .dot{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.mod b{display:block}
+.mod span{color:var(--muted);font-size:14.5px}
+.soon{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.faq summary{padding:15px 46px 15px 16px;font-weight:700;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:16px;top:10px;font-size:24px;color:var(--gold);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 16px 16px;color:#d6d4cc}
+
+.offer{position:relative;overflow:hidden;border-radius:24px;padding:20px;margin:14px 0;border:1px solid rgba(255,206,70,.35);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,159,46,.28),transparent 60%),linear-gradient(160deg,#211b10,#15161d)}
+.offer h3{margin:0 0 6px;font-size:22px}
+.offer ul{padding:0;margin:12px 0 16px;list-style:none}
+.offer li{padding:5px 0}
+.price{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.price b{font-size:30px;color:var(--gold);font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-weight:800;font-size:16.5px;cursor:pointer;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;box-shadow:0 8px 24px rgba(255,170,40,.28)}
+.btn.ghost{background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.amounts button{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 4px;font:inherit;font-weight:800;cursor:pointer}
+.amounts button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.custom{display:flex;gap:8px;margin-bottom:12px}
+.custom input{flex:1;min-width:0;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin:26px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+  .top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
+  .top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+  .top{justify-content:space-between}.mods{display:flex;gap:6px}
+  .mods a{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13.5px}
+  .mods a.on{background:var(--ok);border-color:var(--ok);color:#0c1a10}
+  .mhead{padding:10px 0 4px}
+  .mhead h1{margin:10px 0 6px}
+  .doc p,.doc li{color:#e3e1d9}
+  .doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
+  .doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}
+  .doc blockquote p{margin:0}
+  .doc em{color:#fff}
+  .tbl{overflow-x:auto;margin:12px -16px;padding:0 16px}
+  .doc table{min-width:100%;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+  .doc th{text-align:left;padding:10px 8px;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .doc td{padding:9px 8px;vertical-align:top}
+  .doc td:last-child{text-align:left;color:inherit;font-weight:400;white-space:normal}
+  .code{position:relative;margin:12px 0}
+  .code pre{margin:0;background:#0f1117;border:1px solid var(--line);border-radius:14px;padding:14px 14px 48px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e8e6df}
+  .copy{position:absolute;right:10px;bottom:10px;background:var(--gold);color:#1a1405;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .pic img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .task{background:linear-gradient(135deg,rgba(67,209,122,.15),rgba(67,209,122,.04));border:1px solid rgba(67,209,122,.35);border-radius:16px;padding:12px 16px;margin:16px 0}
+  .task p{margin:4px 0 0}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 14px;font-size:15px}
+  .chk{list-style:none;margin-left:-22px}
+  .chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+  .chk input:checked+span{color:var(--muted);text-decoration:line-through}
+  .poll{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border:1px solid rgba(255,206,70,.35);border-radius:16px;padding:14px 16px;margin:16px 0}
+  .poll p{margin:6px 0 12px}
+  .pollbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pollbtns .btn{text-decoration:none;font-size:14.5px;padding:12px 8px}
+  .auds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
+  .aud{margin:10px 0 0}.aud span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}.aud.best span{color:var(--ok);font-weight:700}
+  .aud audio{width:100%;height:40px;display:block;color-scheme:dark}
+  .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
+  </style>
+  </head>
+  <body>
+  <div class="progress" id="progress"></div>
+  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">1</a><a href="m2.html" class="">2</a><a href="m3.html" class="on">Модуль 3</a></span></div>
+  <main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 3</span><h1>Озвучка</h1></div></main>
+  <nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#warm">Разминка</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#own">Свой голос</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
+  <main class="wrap">
+  <section id="why"><div class="num">Модуль 3</div><h2>Зачем этот модуль</h2>
+<div class="doc"><p>Плохую картинку зритель простит, а мёртвый голос — нет. Если герой плачет, а звучит как навигатор, в историю никто не поверит.</p>
+<p>Нейросеть умеет шептать, кричать, вздыхать и сомневаться. Но сама она не знает, что чувствует герой. В этом модуле вы научитесь ей это объяснять.</p>
+<p><strong>В конце модуля у вас будут:</strong></p>
+<ol>
+<li>Свой голос для каждого главного героя.</li>
+<li>Все реплики первой серии с живыми эмоциями.</li>
+<li>Папка с файлами, из которых в модуле 5 вы соберёте серию.</li>
+</ol>
+<p>⏱ Время: 1–2 вечера. 💸 Расходы: потренироваться можно бесплатно.</p></div></section>
+<section id="warm"><div class="num">Модуль 3</div><h2>Разминка: вспомните модуль 1</h2>
+<div class="doc"><p>Откройте сценарий первой серии. Прочитайте вслух реплики главного героя так, как он сказал бы их в жизни. Заметьте, где вы сделали паузу, где повысили голос, где вздохнули. Именно это вы и будете объяснять нейросети.</p></div></section>
+<section id="l1"><div class="num">Модуль 3 · Урок 1/5</div><h2>Первая реплика</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> одна реплика вашего героя, озвученная нейросетью.</div>
+<p>Озвучивать будем в <strong>ElevenLabs</strong>. Вы вставляете текст, выбираете голос и получаете готовый звуковой файл. «Чужую жизнь» я озвучиваю в нём: он хорошо говорит по-русски и понимает эмоции.</p>
+<p><strong>Как начать:</strong></p>
+<ol>
+<li>Откройте <a href="https://elevenlabs.io/">elevenlabs.io</a> и зарегистрируйтесь. Хватит почты или аккаунта Google.</li>
+<li>В меню слева выберите <strong>Text to Speech</strong> (текст в речь).</li>
+<li>Выберите модель <strong>Eleven v4</strong>. Она лучше всех передаёт эмоции.</li>
+<li>Выберите любой голос и вставьте реплику. Например: <code>Это не мои руки… Я где вообще?</code></li>
+<li>Нажмите <strong>Generate Speech</strong> и послушайте. Чтобы сохранить файл, нажмите на значок скачивания.</li>
+</ol>
+<p><strong>Сколько это стоит.</strong> ElevenLabs считает не минуты, а кредиты. Бесплатно дают 10 000 в месяц. На 37 реплик одной серии «Чужой жизни» ушло около 1 500 кредитов, если записывать каждую по одному разу. С переделками будет в 2–3 раза больше, но на первую серию хватит.</p>
+<p><strong>Когда нужна подписка.</strong> Бесплатный тариф не разрешает коммерческое использование. Если собираетесь зарабатывать на сериале, нужен тариф Starter: 6 $ в месяц.</p>
+<div class="poll"><b>💳 Как оплатить подписку из России</b><p>Гайд написан на примере ChatGPT: три способа с ценами и пошаговая инструкция.</p><a class="btn gold" href="pay.html" style="text-decoration:none">Открыть гайд</a></div>
+
+<div class="task"><b>📝 Задание</b><p> озвучьте одну реплику главного героя любым голосом. Пусть пока звучит неидеально.</p></div></div></section>
+<section id="l2"><div class="num">Модуль 3 · Урок 2/5</div><h2>Голоса героев</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> у каждого главного героя есть свой голос.</div>
+<p>Голос — это такая же примета героя, как причёска или куртка. Зритель должен узнавать героя с закрытыми глазами. Поэтому голос выбирают <strong>один раз</strong> и не меняют до конца сезона.</p>
+<p>Есть два способа.</p>
+<h3>Способ 1. Взять готовый</h3>
+<p>В меню <strong>Voices</strong> (голоса) есть библиотека. Поставьте фильтр по русскому языку, полу и возрасту и послушайте несколько голосов. Понравившийся сохраните к себе.</p>
+<p>Это быстро и подходит для начала. Минус: такой же голос может звучать и в чужих роликах.</p>
+<h3>Способ 2. Создать свой</h3>
+<p>Так сделаны голоса «Чужой жизни». Вы описываете голос словами, а нейросеть придумывает его с нуля. Функция называется <strong>Voice Design</strong>.</p>
+<p><strong>Как сделать:</strong></p>
+<ol>
+<li>Откройте <strong>Voices</strong> → <strong>My Voices</strong> → <strong>Add a new voice</strong> → <strong>Voice Design</strong>.</li>
+<li>Вставьте описание голоса. На английском нейросеть понимает его точнее.</li>
+<li>Вставьте текст для пробы: 2–3 реплики героя с <strong>разными</strong> эмоциями, не короче 100 знаков.</li>
+<li>Запустите создание. Вы получите сразу 3 варианта.</li>
+<li>Сохраните лучший и назовите его именем героя: <code>Слава — Чужая жизнь</code>.</li>
+</ol>
+<p>На бесплатном тарифе можно хранить 3 своих голоса. Создайте их для главных героев, а второстепенным возьмите готовые из библиотеки.</p>
+<p><strong>Описание голоса Славы:</strong></p>
+<div class="code"><pre>Native Russian male, age 35, neutral Moscow pronunciation. Warm mid-low baritone, slight dry rasp at the ends of words. Charismatic self-made businessman with a crooked smile in his voice. Conversational, spontaneous Russian film acting, varied tempo and natural breaths. Clean close-mic studio sound, no music, no announcer cadence.</pre><button class="copy">Скопировать</button></div>
+<p>По-русски это значит: мужчина 35 лет, говорит по-русски без акцента, тёплый низкий голос с лёгкой хрипотцой, обаятельный предприниматель с усмешкой, говорит живо, как в кино, а не как диктор.</p>
+<p><strong>Чтобы не писать на английском самому</strong>, попросите ChatGPT:</p>
+<div class="code"><pre>Напиши описание голоса для ElevenLabs Voice Design на английском, 3–5 предложений.
+Герой: [имя, возраст, характер, чем занимается]
+Голос: [высокий или низкий, чистый или с хрипотцой, быстрый или медленный]
+Обязательно укажи: носитель русского языка, без акцента, живая разговорная речь, не диктор, чистый студийный звук без музыки.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Как выбрать голос из трёх вариантов.</strong> Нейросеть предложит три голоса по одному описанию. Послушайте каждый и проверьте:</p>
+<ul>
+<li>закройте глаза: вы видите своего героя?</li>
+<li>нет ли иностранного акцента?</li>
+<li>звучит ли голос по-разному, когда герой радуется и когда боится?</li>
+<li>отличается ли он от остальных героев?</li>
+</ul>
+<p>Не подошёл ни один — поменяйте описание и попробуйте ещё раз. Для Славы я выбирал из девяти вариантов.</p>
+<p><strong>Если герой — ребёнок.</strong> Детские голоса ElevenLabs создавать не даёт. Возьмите в библиотеке взрослую актрису с лёгким, звонким голосом: в мультфильмах детей обычно озвучивают так же.</p>
+<p><strong>Чужие голоса не копируйте.</strong> Голос актёра, блогера или знакомого можно использовать только с его согласия.</p>
+<div class="task"><b>📝 Задание</b><p> подберите или создайте голос для 2–3 главных героев. Запишите рядом с каждым героем название его голоса.</p></div></div></section>
+<section id="l3"><div class="num">Модуль 3 · Урок 3/5</div><h2>Делим сценарий на реплики</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> таблица, по которой вы озвучите всю серию.</div>
+<p>Главная ошибка новичка — вставить весь сценарий целиком и нажать кнопку. Получится ровная читка, а если одно слово прозвучит не так, придётся переделывать всё.</p>
+<p><strong>Правило: одна реплика — один файл.</strong> Тогда неудачную фразу можно перезаписать отдельно, а при монтаже поставить каждую точно под свой кадр.</p>
+<p><strong>Как делить:</strong></p>
+<ul>
+<li>заговорил другой герой → новая реплика;</li>
+<li>сменился кадр → новая реплика;</li>
+<li>фраза длиннее 2–3 предложений → разделите её на части.</li>
+</ul>
+<p><strong>Так выглядит кусок серии 2:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Герой</th>
+<th>Реплика</th>
+<th>Как сказать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L02</td>
+<td>Толя</td>
+<td>Славян, ты чё, опять проспал? Михалыч тебя уволит! Фура в восемь!</td>
+<td>Запыхался, говорит быстро</td>
+</tr>
+<tr>
+<td>L03</td>
+<td>Слава</td>
+<td>У меня что, есть работа? …Две минуты.</td>
+<td>Удивился, потом коротко и по-деловому</td>
+</tr>
+<tr>
+<td>L04</td>
+<td>Катя</td>
+<td>Ушёл. К вечеру опять пьяный придёт.</td>
+<td>Устало, без удивления</td>
+</tr>
+<tr>
+<td>L05</td>
+<td>Слава</td>
+<td>Толь, что-то мне плохо.</td>
+<td>С трудом дышит</td>
+</tr>
+</tbody>
+</table></div>
+<p>Самая важная колонка — последняя. Пишите в ней не «грустно», а что происходит с героем: «устало, без удивления». Катя не плачет, потому что привыкла. Из такой подсказки получается живая реплика.</p>
+<p><strong>Попросите ChatGPT сделать таблицу за вас:</strong></p>
+<div class="code"><pre>Раздели сценарий на реплики для озвучки. Сделай таблицу: номер (L01, L02…), герой, реплика, как сказать.
+Одна реплика — одна мысль. Если говорит другой герой или меняется кадр, начинай новую.
+В колонке «как сказать» опиши состояние героя в 3–7 словах.
+Слова в репликах не меняй.
+Сценарий: [вставьте сценарий]</pre><button class="copy">Скопировать</button></div>
+<p>Колонку «как сказать» обязательно проверьте сами: только вы знаете, что чувствует ваш герой.</p>
+<div class="task"><b>📝 Задание</b><p> сделайте таблицу реплик первой серии.</p></div></div></section>
+<section id="l4"><div class="num">Модуль 3 · Урок 4/5</div><h2>Теги: как объяснить эмоцию</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> реплика, которая звучит так, как вы задумали.</div>
+<p><strong>Тег</strong> — это подсказка для голоса в квадратных скобках. Вслух он не читается. Теги лучше писать на английском и ставить <strong>перед</strong> фразой, к которой они относятся.</p>
+<p><strong>Было:</strong></p>
+<div class="code"><pre>Это не мои руки… Я где вообще?</pre><button class="copy">Скопировать</button></div>
+<p><strong>Стало:</strong></p>
+<div class="code"><pre>[quietly, bewildered] Это не мои руки… [short pause] [alarmed] Я ГДЕ вообще?</pre><button class="copy">Скопировать</button></div>
+<div class="auds"><b>🔊 Послушайте разницу</b><div class="aud"><span>Без тегов</span><audio controls preload="none" src="audio/m3_before.mp3"></audio></div><div class="aud"><span>С тегами</span><audio controls preload="none" src="audio/m3_after.mp3"></audio></div></div>
+
+<p>Сначала Слава говорит тихо и растерянно, потом пауза, а затем он пугается. Слова те же, а сцена уже другая.</p>
+<p><strong>Теги, которых хватит на первую серию:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Что нужно</th>
+<th>Тег</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Спокойно, буднично</td>
+<td><code>[casual, calm]</code></td>
+</tr>
+<tr>
+<td>Шёпотом</td>
+<td><code>[whispers]</code></td>
+</tr>
+<tr>
+<td>Тихо</td>
+<td><code>[quietly]</code></td>
+</tr>
+<tr>
+<td>Устало</td>
+<td><code>[weary]</code></td>
+</tr>
+<tr>
+<td>Испуганно</td>
+<td><code>[alarmed]</code></td>
+</tr>
+<tr>
+<td>Растерянно</td>
+<td><code>[bewildered]</code></td>
+</tr>
+<tr>
+<td>С сарказмом</td>
+<td><code>[sarcastic]</code></td>
+</tr>
+<tr>
+<td>Радостно</td>
+<td><code>[excited]</code></td>
+</tr>
+<tr>
+<td>Зовёт издалека</td>
+<td><code>[calling out]</code></td>
+</tr>
+<tr>
+<td>Кричит</td>
+<td><code>[shouting]</code></td>
+</tr>
+<tr>
+<td>Вздыхает</td>
+<td><code>[sighs]</code></td>
+</tr>
+<tr>
+<td>Смеётся</td>
+<td><code>[laughs]</code></td>
+</tr>
+<tr>
+<td>Короткая пауза</td>
+<td><code>[short pause]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Нужного нет в списке? Опишите состояние своими словами на английском: <code>[out of breath]</code> — запыхался, <code>[slightly hesitant]</code> — немного сомневается.</p>
+<p><strong>Кроме тегов, голосом управляют знаки:</strong></p>
+<ul>
+<li><strong>многоточие</strong> — пауза и сомнение: <code>Это… я?</code></li>
+<li><strong>ЗАГЛАВНЫЕ БУКВЫ</strong> — ударение на слове: <code>Ты ЕМУ отдал?!</code></li>
+<li><strong>знак ударения</strong> — если слово прочитано неправильно: <code>О́тдал одному мужику</code></li>
+<li><strong>числа словами</strong> — <code>шестьдесят тысяч</code>, а не <code>60 000</code>.</li>
+</ul>
+<p><strong>В одной реплике несколько эмоций?</strong> Ставьте тег перед каждой частью:</p>
+<div class="code"><pre>[out of breath] Славян, ты чё, опять проспал? [concerned] Михалыч тебя уволит! [urgent] Фура в восемь!</pre><button class="copy">Скопировать</button></div>
+<p><strong>Не перебарщивайте.</strong> Одного-двух тегов на фразу достаточно. Если все герои кричат и вздыхают, получается плохой театр. В «Чужой жизни» самые сильные реплики сказаны спокойно.</p>
+<p><strong>Попросите ChatGPT расставить теги:</strong></p>
+<div class="code"><pre>Добавь в реплики теги для ElevenLabs v4: на английском, в квадратных скобках, перед фразой.
+Ориентируйся на колонку «как сказать». Не больше двух тегов на фразу.
+Слова в репликах не меняй.
+[вставьте таблицу реплик]</pre><button class="copy">Скопировать</button></div>
+<div class="task"><b>📝 Задание</b><p> возьмите реплику из урока 1 и запишите её в трёх вариантах: без тегов, спокойно и с сильной эмоцией. Сравните.</p></div></div></section>
+<section id="l5"><div class="num">Модуль 3 · Урок 5/5</div><h2>Озвучиваем по сценам</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> все реплики первой серии.</div>
+<p>Не записывайте сначала все реплики Славы, а потом все реплики Кати. Идите <strong>по сценам</strong>: записали сцену, послушали её целиком, поправили и перешли к следующей. По отдельности реплики могут звучать хорошо, а вместе не складываться в разговор: один кричит, другой отвечает так, будто не слышит.</p>
+<p><strong>Как сделать:</strong></p>
+<ol>
+<li>Возьмите первую сцену из таблицы.</li>
+<li>Выберите голос героя, вставьте реплику с тегами и нажмите <strong>Generate Speech</strong>.</li>
+<li>Скачайте файл и назовите его по номеру и герою: <code>L02_Толя.mp3</code>.</li>
+<li>Запишите так все реплики сцены.</li>
+<li>Послушайте их подряд, как разговор.</li>
+<li>Выпишите номера, которые режут слух, и что именно в них не так.</li>
+<li>Перезапишите только их.</li>
+</ol>
+<p><strong>Настройки.</strong> Ползунок <strong>Stability</strong> (стабильность) оставьте посередине. Левее — больше эмоций, но голос чаще чудит. Правее — ровнее, но скучнее.</p>
+<p><strong>Что делать, если реплика не получилась:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Что не так</th>
+<th>Что сделать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Слишком драматично</td>
+<td>Поставьте <code>[casual, calm]</code></td>
+</tr>
+<tr>
+<td>Шепчет, хотя не нужно</td>
+<td>Уберите <code>[quietly]</code>, напишите <code>[normal speaking voice]</code></td>
+</tr>
+<tr>
+<td>Ударение не на том слове</td>
+<td>Выделите нужное ЗАГЛАВНЫМИ</td>
+</tr>
+<tr>
+<td>Слово прочитано неправильно</td>
+<td>Поставьте знак ударения: <code>о́тдал</code></td>
+</tr>
+<tr>
+<td>Лишняя пауза</td>
+<td>Уберите многоточие или запятую</td>
+</tr>
+<tr>
+<td>Повторил начало фразы, добавил звук</td>
+<td>Просто нажмите <strong>Generate Speech</strong> ещё раз</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Нейросеть каждый раз говорит по-разному.</strong> Один и тот же текст можно записать пять раз и получить пять разных дублей. Пользуйтесь этим.</p>
+<p><strong>Пример из серии 14.</strong> Катя говорит, что по утрам лежит и слушает. Слава переспрашивает: «Что слушаешь?» Два слова, а получились не сразу: то шёпотом, то с ударением не туда. Тогда я записал пять разных вариантов: с любопытством, с мягким недоумением, быстро, с тревогой и задумчиво. Послушал каждый вместе с соседними репликами и выбрал второй:</p>
+<div class="code"><pre>[gently puzzled, stress on the first word] Что слушаешь?</pre><button class="copy">Скопировать</button></div>
+<div class="auds"><b>🔊 Пять вариантов одной реплики</b><div class="aud"><span>1. С любопытством</span><audio controls preload="none" src="audio/m3_take1.mp3"></audio></div><div class="aud best"><span>2. С мягким недоумением — выбран</span><audio controls preload="none" src="audio/m3_take2.mp3"></audio></div><div class="aud"><span>3. Быстро</span><audio controls preload="none" src="audio/m3_take3.mp3"></audio></div><div class="aud"><span>4. С тревогой</span><audio controls preload="none" src="audio/m3_take4.mp3"></audio></div><div class="aud"><span>5. Задумчиво</span><audio controls preload="none" src="audio/m3_take5.mp3"></audio></div><div class="aud"><span>Выбранный вариант внутри разговора</span><audio controls preload="none" src="audio/m3_dialog.mp3"></audio></div></div>
+
+<p>Выбирайте дубль <strong>внутри разговора</strong>, а не отдельно. Самый яркий не всегда самый подходящий.</p>
+<div class="task"><b>📝 Задание</b><p> озвучьте первую серию сцена за сценой.</p></div></div></section>
+<section id="own"><div class="num">Модуль 3</div><h2>Можно ли озвучить самому?</h2>
+<div class="doc"><p>Да. Запишите реплики на телефон в тихой комнате, где много мягких вещей: шторы, диван, одежда. Держите телефон в 15–20 см от лица и говорите чуть мимо микрофона. Правила те же: одна реплика — один файл, записываем по сценам.</p>
+<p>Можно и совместить: главного героя озвучить самому, а остальных отдать нейросети.</p></div></section>
+<section id="mist"><div class="num">Модуль 3</div><h2>Частые ошибки</h2>
+<div class="doc"><ul>
+<li><strong>Вставить весь сценарий сразу.</strong> → Одна реплика — один файл.</li>
+<li><strong>Менять голос героя от серии к серии.</strong> → Выберите один и запишите его название.</li>
+<li><strong>Похожие голоса у двух героев.</strong> → Они должны отличаться высотой, темпом или хрипотцой.</li>
+<li><strong>Теги на каждом слове.</strong> → Один-два на фразу.</li>
+<li><strong>Слушать реплики только по отдельности.</strong> → Включайте сцену целиком.</li>
+<li><strong>Начинать монтаж, пока не готов звук.</strong> → Сначала все реплики, потом видео и монтаж.</li>
+</ul></div></section>
+<section id="check"><div class="num">Модуль 3</div><h2>Самопроверка</h2>
+<div class="doc"><ul>
+<li class="chk"><label><input type="checkbox"><span>У каждого главного героя свой голос, и их не спутать.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Сценарий разделён на реплики, у каждой есть номер.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Каждая реплика лежит отдельным файлом.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Нет акцента, неправильных ударений и лишних звуков.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Каждая сцена, если слушать подряд, звучит как живой разговор.</span></label></li>
+</ul>
+<p><strong>Последняя проверка:</strong> включите серию кому-нибудь без картинки. Понял, кто говорит и что происходит? Значит, озвучка удалась.</p>
+<p><strong>Итог:</strong> ваши герои заговорили. Дальше — модуль 4: оживим кадры, чтобы герои двигались и говорили этими голосами.</p></div></section>
+  <section id="end">
+    <div class="card main"><b>Закончили модуль?</b> Нажмите кнопку ниже, чтобы сохранить результат в боте. Если Telegram покажет кнопку «Запустить», нажмите её.</div>
+    <a class="btn gold" id="finishBtn" href="https://t.me/brrooks_bot?start=finish_m3" style="text-decoration:none">✅ Завершить модуль 3</a>
+    <a class="btn ghost" id="fbBtn" href="https://t.me/brrooks_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
+    <a class="btn ghost" id="supBtn" href="https://t.me/brrooks_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
+    <a class="btn ghost" href="index.html?home=1" style="text-decoration:none;margin-top:10px">← К введению</a>
+  </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+  const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
+  const $ = s => document.querySelector(s);
+  const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
+  const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
+    if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html?home=1") } }
+  document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+    const t = b.previousElementSibling.innerText;
+    try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
+    b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
+  document.querySelectorAll("#finishBtn,#fbBtn,#supBtn,a.tg").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+  try { localStorage.setItem("lastPage", "m3.html"); if (tg && tg.CloudStorage) tg.CloudStorage.setItem("lastPage", "m3.html") } catch(e) {}
+  const K = "m3chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
+    if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
+  const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
+  function onScroll(){
+    const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+    let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
+    pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
+    try { localStorage.setItem("m3pos", cur) } catch(e){}
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () => document.querySelectorAll("audio").forEach(b => { if (b !== a) b.pause() })));
+  document.querySelectorAll('.doc a[href^="http"]:not(.tg)').forEach(a => { a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
+  const want = document.getElementById(new URLSearchParams(location.search).get("s") || "");
+  if (want) setTimeout(() => want.scrollIntoView(), 300);
+  const last = localStorage.getItem("m3pos");
+  if (!want && last && last !== "why" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
+  </script>
+  </body>
+  </html>
+  
