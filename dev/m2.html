@@ -159,12 +159,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   .auds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
   .aud{margin:10px 0 0}.aud span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}.aud.best span{color:var(--ok);font-weight:700}
   .aud audio{width:100%;height:40px;display:block;color-scheme:dark}
+  .auds.one{padding:8px 10px}.vid video{width:100%;max-width:340px;display:block;margin:0 auto;border-radius:16px;border:1px solid var(--line);background:#000}
+  .doc td img{width:100%;min-width:130px;border-radius:12px;display:block}
   .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
   </style>
   </head>
   <body>
   <div class="progress" id="progress"></div>
-  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">1</a><a href="m2.html" class="on">Модуль 2</a><a href="m3.html" class="">3</a></span></div>
+  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">1</a><a href="m2.html" class="on">Модуль 2</a><a href="m3.html" class="">3</a><a href="m4.html" class="">4</a></span></div>
   <main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 2</span><h1>Персонажи и стиль</h1></div></main>
   <nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#warm">Разминка</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#l5">Урок 5</a><a href="#l6">Урок 6</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
   <main class="wrap">
@@ -377,6 +379,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
   addEventListener("scroll", onScroll, {passive:true}); onScroll();
   document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () => document.querySelectorAll("audio").forEach(b => { if (b !== a) b.pause() })));
   document.querySelectorAll('.doc a[href^="http"]:not(.tg)').forEach(a => { a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
+  document.querySelectorAll("a.dl").forEach(a => { a.target = "_blank"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
   const want = document.getElementById(new URLSearchParams(location.search).get("s") || "");
   if (want) setTimeout(() => want.scrollIntoView(), 300);
   const last = localStorage.getItem("m2pos");
