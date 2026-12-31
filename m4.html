@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+  <html lang="ru">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Модуль 4. Генерация видео</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+:root{
+  --bg:#0c0d12; --bg2:#14161e; --card:#171a23; --line:rgba(255,255,255,.08);
+  --text:#f3f1ea; --muted:#a3a3ad; --gold:#ffce46; --gold2:#ff9f2e; --ok:#43d17a;
+  --r:20px; --safe-top: var(--tg-content-safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-x:hidden}
+a{color:var(--gold)}
+b,strong{color:#fff}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:50;transition:width .1s}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{position:relative;height:min(118vw,620px,56vh);min-height:300px;overflow:hidden;border-radius:0 0 28px 28px}
+.hero video,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,13,18,.1) 30%,rgba(12,13,18,.65) 62%,var(--bg) 100%)}
+.hero .in{position:absolute;left:0;right:0;bottom:22px;z-index:2;padding:0 20px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1a1405;font-weight:800;font-size:12px;letter-spacing:.06em;padding:5px 11px;border-radius:99px;text-transform:uppercase}
+h1{font-size:clamp(28px,8.4vw,46px);line-height:1.04;margin:12px 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero p{margin:0;color:#ddd;font-size:16px}
+.sound{position:absolute;z-index:3;right:14px;top:calc(14px + var(--safe-top));background:rgba(0,0,0,.45);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:14px}
+
+/* nav pills */
+.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 75%,transparent)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;color:var(--muted);background:var(--bg2);border:1px solid var(--line);padding:7px 13px;border-radius:99px;font-size:14px;font-weight:600;transition:.2s}
+.toc a.on{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+
+/* sections */
+section{padding:26px 0 8px;scroll-margin-top:58px}
+.num{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:clamp(22px,6.4vw,27px);overflow-wrap:break-word;line-height:1.15;margin:6px 0 14px;font-weight:850;letter-spacing:-.01em}
+.banner{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r);display:block;margin:4px 0 16px;background:var(--bg2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0}
+.lead{font-size:17px;color:#e9e7df}
+.muted{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.on{opacity:1;transform:none}
+
+.skills{display:grid;gap:10px;margin:14px 0}
+.skill{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.skill .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(255,206,70,.22),rgba(255,159,46,.08))}
+.skill b{display:block;font-size:16px;margin-bottom:2px}
+.skill span{color:var(--muted);font-size:14.5px}
+.main{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border-color:rgba(255,206,70,.35)}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:6px -16px 0;padding:4px 16px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery figure{flex:none;width:38%;max-width:180px;margin:0;scroll-snap-align:start;position:relative}
+.gallery img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block}
+.gallery figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:99px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,5.4vw,24px);white-space:nowrap;color:var(--gold);font-weight:900;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin:10px 0}
+details.more{margin-top:10px}
+details.more summary{color:var(--gold);font-weight:700;cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+.why{display:grid;gap:10px}
+.why .card{margin:0;display:flex;gap:14px}
+.why .e{font-size:28px;line-height:1}
+
+.compare{margin:16px 0}
+.row{margin:12px 0}
+.row .l{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
+.track{height:14px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.f1{background:linear-gradient(90deg,#ff6a5a,#ff9f2e)}
+.f2{background:linear-gradient(90deg,var(--ok),#9be36b)}
+.badge{display:inline-block;background:rgba(67,209,122,.15);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;color:var(--gold);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+.timeline{position:relative;margin:10px 0 0;padding-left:8px}
+.mod{position:relative;display:flex;gap:14px;padding:10px 0}
+.mod:before{content:"";position:absolute;left:19px;top:48px;bottom:-10px;width:2px;background:var(--line)}
+.mod:last-child:before{display:none}
+.dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--bg2);border:2px solid var(--line);z-index:1}
+.mod.open .dot{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.mod b{display:block}
+.mod span{color:var(--muted);font-size:14.5px}
+.soon{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.faq summary{padding:15px 46px 15px 16px;font-weight:700;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:16px;top:10px;font-size:24px;color:var(--gold);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 16px 16px;color:#d6d4cc}
+
+.offer{position:relative;overflow:hidden;border-radius:24px;padding:20px;margin:14px 0;border:1px solid rgba(255,206,70,.35);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,159,46,.28),transparent 60%),linear-gradient(160deg,#211b10,#15161d)}
+.offer h3{margin:0 0 6px;font-size:22px}
+.offer ul{padding:0;margin:12px 0 16px;list-style:none}
+.offer li{padding:5px 0}
+.price{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px}
+.price b{font-size:30px;color:var(--gold);font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-weight:800;font-size:16.5px;cursor:pointer;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1405;box-shadow:0 8px 24px rgba(255,170,40,.28)}
+.btn.ghost{background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.amounts button{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 4px;font:inherit;font-weight:800;cursor:pointer}
+.amounts button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.custom{display:flex;gap:8px;margin-bottom:12px}
+.custom input{flex:1;min-width:0;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin:26px 0 8px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;font-weight:700;padding:12px 18px;border-radius:99px;transition:.3s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+  .top{display:flex;align-items:center;gap:10px;padding:calc(14px + var(--safe-top)) 16px 0}
+  .top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+  .top{justify-content:space-between}.mods{display:flex;gap:6px}
+  .mods a{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13.5px}
+  .mods a.on{background:var(--ok);border-color:var(--ok);color:#0c1a10}
+  .mhead{padding:10px 0 4px}
+  .mhead h1{margin:10px 0 6px}
+  .doc p,.doc li{color:#e3e1d9}
+  .doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
+  .doc blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0}
+  .doc blockquote p{margin:0}
+  .doc em{color:#fff}
+  .tbl{overflow-x:auto;margin:12px -16px;padding:0 16px}
+  .doc table{min-width:100%;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+  .doc th{text-align:left;padding:10px 8px;color:var(--gold);font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .doc td{padding:9px 8px;vertical-align:top}
+  .doc td:last-child{text-align:left;color:inherit;font-weight:400;white-space:normal}
+  .code{position:relative;margin:12px 0}
+  .code pre{margin:0;background:#0f1117;border:1px solid var(--line);border-radius:14px;padding:14px 14px 48px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#e8e6df}
+  .copy{position:absolute;right:10px;bottom:10px;background:var(--gold);color:#1a1405;border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+  .pic img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .task{background:linear-gradient(135deg,rgba(67,209,122,.15),rgba(67,209,122,.04));border:1px solid rgba(67,209,122,.35);border-radius:16px;padding:12px 16px;margin:16px 0}
+  .task p{margin:4px 0 0}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 14px;font-size:15px}
+  .chk{list-style:none;margin-left:-22px}
+  .chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .chk input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ok)}
+  .chk input:checked+span{color:var(--muted);text-decoration:line-through}
+  .poll{background:linear-gradient(135deg,rgba(255,206,70,.16),rgba(255,159,46,.05));border:1px solid rgba(255,206,70,.35);border-radius:16px;padding:14px 16px;margin:16px 0}
+  .poll p{margin:6px 0 12px}
+  .pollbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pollbtns .btn{text-decoration:none;font-size:14.5px;padding:12px 8px}
+  .auds{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0}
+  .aud{margin:10px 0 0}.aud span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}.aud.best span{color:var(--ok);font-weight:700}
+  .aud audio{width:100%;height:40px;display:block;color-scheme:dark}
+  .auds.one{padding:8px 10px}.vid video{width:100%;max-width:340px;display:block;margin:0 auto;border-radius:16px;border:1px solid var(--line);background:#000}
+  .doc td img{width:100%;min-width:130px;border-radius:12px;display:block}
+  .done{font-size:13px;color:var(--ok);font-weight:800;margin-left:8px}
+  </style>
+  </head>
+  <body>
+  <div class="progress" id="progress"></div>
+  <div class="top"><a href="index.html?home=1">← Введение</a><span class="mods"><a href="m1.html" class="">1</a><a href="m2.html" class="">2</a><a href="m3.html" class="">3</a><a href="m4.html" class="on">Модуль 4</a></span></div>
+  <main class="wrap"><div class="mhead"><span class="chip">📖 Модуль 4</span><h1>Генерация видео</h1></div></main>
+  <nav class="toc" id="toc"><a href="#why">Зачем</a><a href="#warm">Разминка</a><a href="#prep">Файлы</a><a href="#l1">Урок 1</a><a href="#l2">Урок 2</a><a href="#l3">Урок 3</a><a href="#l4">Урок 4</a><a href="#mist">Ошибки</a><a href="#check">Проверка</a></nav>
+  <main class="wrap">
+  <section id="why"><div class="num">Модуль 4</div><h2>Зачем этот модуль</h2>
+<div class="doc"><p>Кадры у нас есть, озвучка тоже. <strong>А как теперь всё это оживить?</strong></p>
+<p>Как сделать, чтобы герой заговорил голосом из прошлого модуля, а губы двигались в такт речи? И как объяснить нейросети, на каком слове он должен улыбнуться или отвести взгляд?</p>
+<p>Покажу, как я это делаю на примере «Чужой жизни». Начнём с одной картинки и короткой реплики. А потом разберёмся, какие кадры в серии стоит оживлять и на каких можно сэкономить.</p>
+<p>К концу модуля вы подготовите <strong>все кадры первой серии к монтажу</strong>.</p>
+<p>⏱ На модуль отведите 1–2 вечера.</p>
+<p><strong>Что понадобится</strong></p>
+<p>Видео будем делать в <strong>POINT</strong>. Для этого понадобится платная подписка. Чтобы попробовать и оживить кадры для первой серии, хватит тарифа <strong>Standard</strong>.</p>
+<p>Сам я пользуюсь <strong>Creator</strong>. Для «Чужой жизни» я делаю много видео, и на этом тарифе каждый ролик обходится мне дешевле.</p>
+<p><a href="https://pointgpt.ai/r/brrooks">По моей ссылке в POINT</a> можно получить <strong>скидку 5% на подписку</strong>. Если при оплате скидка не появилась, введите промокод <strong>BRROOKS</strong>.</p>
+<div class="poll"><b>💳 Как оплатить ChatGPT из России</b><p>Три способа с ценами и пошаговая инструкция.</p><a class="btn gold" href="pay.html" style="text-decoration:none">Открыть гайд</a></div></div></section>
+<section id="warm"><div class="num">Модуль 4</div><h2>Разминка: вспомните модуль 3</h2>
+<div class="doc"><p>Включите одну реплику главного героя, которую вы озвучили. Встаньте перед зеркалом и произнесите её вместе с записью. Куда вы смотрите? Когда меняется лицо? Что делаете, когда договорили? Запишите одним предложением, например: «Говорит тихо, в конце отводит глаза». Именно это вы и будете объяснять нейросети в уроке 2.</p></div></section>
+<section id="prep"><div class="num">Модуль 4</div><h2>Что подготовить</h2>
+<div class="doc"><p>Для первого видео нужны два файла:</p>
+<ol>
+<li><strong>Запись реплики</strong> из разминки. Если она длиннее 2–3 секунд, для первой пробы возьмите покороче.</li>
+<li><strong>Картинка героя</strong>, который её произносит. Лучше крупный план: в кадре он один, губы хорошо видны.</li>
+</ol>
+<p>Хотите сначала повторить за мной? Скачайте мои файлы: <a class="dl" href="img/m4_L28.jpg">кадр из «Чужой жизни»</a> и <a class="dl" href="audio/m4_L28.wav">реплику «А счастливый-то какой был…»</a>.</p><div class="auds one"><audio controls preload="none" src="audio/m4_L28.wav"></audio></div></div></section>
+<section id="l1"><div class="num">Модуль 4 · Урок 1/4</div><h2>Первый говорящий кадр</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> короткое видео, в котором герой произносит вашу реплику.</div>
+<p>В POINT собрано много нейросетей. Нам нужна одна: <strong>Wan 4.0 (HappyWan)</strong>. По-моему, это лучшая модель по цене и качеству. Я делаю в ней «Чужую жизнь», и мне очень нравится, как у неё получается мимика.</p>
+<p><b>Посмотрите, что вышло из моей картинки и записи.</b> В конце фразы герой поджимает губы и отводит глаза. Сейчас сделаем так же.</p><p class="vid"><video controls playsinline preload="metadata" poster="img/m4_w28_5s.jpg" src="img/m4_w28_5s.mp4"></video></p>
+<h3>Шаг 1. Откройте Wan 4.0</h3>
+<ol>
+<li>Откройте <a href="https://pointgpt.ai/r/brrooks">POINT</a> и войдите.</li>
+<li>В меню сверху выберите <strong>«Видео»</strong>. С телефона: нажмите <strong>«Создать»</strong> внизу экрана, затем <strong>«Видео»</strong>.</li>
+<li>Нажмите на название нейросети и найдите в списке <strong>Wan 4.0 (HappyWan)</strong>.</li>
+</ol>
+<p class="pic"><img loading="lazy" alt="Wan 4.0 в списке нейросетей POINT" src="img/m4_point_1_model.jpg" /></p>
+<h3>Шаг 2. Выберите режим</h3>
+<p>Под полем для текста нажмите <strong>«Создать видео»</strong> (1). В списке выберите <strong>«Референсы в сцену»</strong> (2).</p>
+<p class="pic"><img loading="lazy" alt="Где выбрать режим «Референсы в сцену»" src="img/m4_point_2_mode.jpg" /></p>
+<p><strong>Референс</strong> — это образец для нейросети. По картинке она поймёт, как выглядит герой, а по записи — что и как он говорит.</p>
+<h3>Шаг 3. Загрузите картинку и запись</h3>
+<p>Нажмите <strong>«Добавить референсы»</strong>, затем <strong>«Загрузить»</strong>. Выберите картинку героя. Потом так же добавьте запись реплики.</p>
+<p class="pic"><img loading="lazy" alt="Кнопка «Загрузить»" src="img/m4_point_3_upload.jpg" /></p>
+<h3>Шаг 4. Переключите звук</h3>
+<p>Это самый важный шаг. Когда вы добавите запись, внизу появится кнопка <strong>«Аудио: наложение»</strong>. Нажмите на неё (1) и выберите <strong>«Как референс»</strong> (2).</p>
+<p class="pic"><img loading="lazy" alt="Как переключить звук на «Как референс»" src="img/m4_point_4_audio.jpg" /></p>
+<p>Если оставить наложение, POINT просто включит запись поверх готового видео. Нейросеть её не услышит, и губы не попадут в слова.</p>
+<h3>Шаг 5. Вставьте запрос и проверьте настройки</h3>
+<p>Для первой пробы хватит короткого запроса:</p>
+<div class="code"><pre>Герой произносит реплику из прикреплённой записи. Губы двигаются в такт речи. Закончив говорить, герой закрывает рот. Камера неподвижна.</pre><button class="copy">Скопировать</button></div>
+<p>Сверьте свой экран с моим:</p>
+<p class="pic"><img loading="lazy" alt="Все настройки перед запуском" src="img/m4_point_5_ready.jpg" /></p>
+<ol>
+<li>Картинка и запись загружены.</li>
+<li>Запрос вставлен.</li>
+<li><strong>5s</strong> — длина видео, 5 секунд.</li>
+<li><strong>480p</strong> — качество. Для пробы хватит.</li>
+<li><strong>Медленный</strong> — ждать дольше, зато экономит молнии.</li>
+<li><strong>9:16</strong> — вертикальное видео. Сначала там стоит 1:1, обязательно поменяйте.</li>
+<li><strong>Аудио: референс</strong>.</li>
+<li>Цена. У меня <strong>18 ⚡</strong>.</li>
+</ol>
+<p><strong>С телефона</strong> всё то же самое, только настройки собраны в плитки. Номера на картинке те же:</p>
+<p class="pic"><img loading="lazy" alt="Те же настройки на телефоне" src="img/m4_point_7_phone.jpg" /></p>
+<h3>Шаг 6. Создайте и скачайте</h3>
+<p>Нажмите <strong>«Создать»</strong>. Когда видео будет готово, откройте его со звуком и нажмите <strong>«Скачать»</strong>.</p>
+<p><strong>Сколько это стоит.</strong> За видео POINT списывает молнии ⚡ из вашей подписки. На тарифе Standard их 350 в месяц. Одно видео на 5 секунд стоит 18 ⚡. На Standard это примерно 36 ₽, а на Creator <strong>в два раза дешевле — всего 18 ₽</strong>. Поэтому, если собираетесь выпускать серии регулярно, выгоднее сразу взять Creator.</p>
+<div class="task"><b>📝 Задание</b><p> оживите одну реплику своего героя.</p></div></div></section>
+<section id="l2"><div class="num">Модуль 4 · Урок 2/4</div><h2>Как объяснить, что делает герой</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> шаблон запроса для всех говорящих кадров.</div>
+<p>В модуле 2 мы подробно описывали лицо, волосы и одежду. Здесь это не нужно: нейросеть видит героя на картинке. Напишите ей, <strong>что он делает, пока говорит</strong>.</p>
+<p><strong>Плохо:</strong> «Славе стыдно перед Катей».</p>
+<p><strong>Хорошо:</strong> «Мужчина опускает глаза и до конца фразы смотрит на стол».</p>
+<p>Стыд можно сыграть по-разному: отвести глаза, начать оправдываться, разозлиться. Если не уточнить, нейросеть выберет сама.</p>
+<p><strong>Мой запрос для видео из урока 1:</strong></p>
+<div class="code"><pre>The man in the blazer says it quietly, his voice sinks at the end, he looks aside.
+
+The character speaks exactly the words in the audio, lips moving in sync with the speech, and closes the mouth when the speech ends. Other characters stay silent with closed mouths.
+
+No additional people appear, the background stays as in the reference. High-end stylized 3D animated feature film look, consistent characters, soft cinematic light. Static camera, keep the exact composition, framing, setting and character design of the reference image.</pre><button class="copy">Скопировать</button></div>
+<p><strong>То же самое по-русски:</strong></p>
+<div class="code"><pre>Мужчина в пиджаке говорит это тихо, к концу фразы понижает голос и смотрит в сторону.
+
+Герой произносит только слова из записи, губы двигаются в такт речи. Когда речь заканчивается, он закрывает рот. Остальные герои молчат, рты закрыты.
+
+Новые люди не появляются, фон остаётся как на картинке. Стиль дорогого 3D-мультфильма, герои не меняются, мягкий киношный свет. Камера неподвижна. Композиция, кадр, место и внешность героя точно как на картинке.</pre><button class="copy">Скопировать</button></div>
+<p>В запросе три части:</p>
+<ol>
+<li><strong>Что делает герой.</strong> Эту строчку я каждый раз пишу заново.</li>
+<li><strong>Как он говорит.</strong> Одинаково для всех реплик.</li>
+<li><strong>Стиль и камера.</strong> Тоже не меняется.</li>
+</ol>
+<p>Вторую и третью части я копирую из кадра в кадр.</p>
+<p><strong>Посмотрите на соседнюю реплику.</strong> Прямо перед этим герой вспоминает, как радовался деньгам: <a class="dl" href="audio/m4_L27.wav">«Двадцать пять тысяч…»</a></p><div class="auds one"><audio controls preload="none" src="audio/m4_L27.wav"></audio></div>
+<p class="pic"><img loading="lazy" alt="Герой смотрит в папку и улыбается" src="img/m4_L27.jpg" /></p>
+<p>Я поменял картинку, запись и одну строчку:</p>
+<div class="code"><pre>The man in the blazer remembers and repeats the sum quietly with a warm smile.</pre><button class="copy">Скопировать</button></div>
+<p>Мужчина в пиджаке вспоминает и тихо, с тёплой улыбкой повторяет сумму.</p>
+<p><strong>Шаблон для вашего сериала:</strong></p>
+<div class="code"><pre>[Кто в кадре] [как говорит и что делает во время реплики].
+
+Герой произносит только слова из прикреплённой записи. Губы двигаются в такт речи. В паузах и после реплики рот закрыт. Остальные молчат.
+
+Новые люди в кадре не появляются. [Ваша фраза стиля из модуля 2]. Камера неподвижна. Сохрани внешность героя, одежду и фон с картинки.</pre><button class="copy">Скопировать</button></div>
+<p><strong>Запросы лучше писать на английском.</strong> Так нейросеть лучше понимает вас и точнее выполняет указания. Переводить самому не нужно.</p>
+<p><strong>Дайте задание своему ChatGPT.</strong> Скопируйте текст ниже, впишите своё в квадратные скобки и отправьте. Запрос он напишет целиком:</p>
+<div class="code"><pre>Напиши запрос на английском для нейросети Wan 4.0. Она оживляет картинку: герой произносит реплику из прикреплённой аудиозаписи.
+
+Кто в кадре: [герой и одна примета, например «мужчина в пиджаке»]
+Как говорит: [из таблицы реплик]
+Что делает: [из раскадровки]
+Стиль: [ваша фраза стиля из модуля 2]
+
+Запрос должен состоять из трёх частей:
+
+1. Одно короткое предложение: кто в кадре, как говорит и что делает. Только одно движение.
+2. Герой произносит только слова из записи, губы двигаются в такт речи, после реплики рот закрыт. Остальные молчат с закрытыми ртами.
+3. Новые люди не появляются. Мой стиль. Камера неподвижна. Композиция, фон, внешность и одежда героя точно как на картинке.
+
+Не описывай внешность подробно, не добавляй ничего от себя и не вставляй текст реплики. Пришли только готовый запрос на английском, а ниже перевод на русский для проверки.</pre><button class="copy">Скопировать</button></div>
+<p>В POINT вставьте только английскую часть. Для следующей реплики напишите в том же чате: <code>Теперь другой кадр</code>, и укажите, кто в кадре, как говорит и что делает.</p>
+<p><strong>Как сделать следующую реплику в POINT:</strong></p>
+<ol>
+<li>Удалите старую картинку и запись крестиком. Загрузите новые.</li>
+<li>Проверьте, что внизу стоит <strong>«Аудио: референс»</strong>.</li>
+<li>Вставьте новый запрос от ChatGPT.</li>
+<li>Нажмите <strong>«Создать»</strong>.</li>
+</ol>
+<div class="task"><b>📝 Задание</b><p> возьмите 3 реплики из первой сцены и получите у ChatGPT запрос для каждой.</p></div></div></section>
+<section id="l3"><div class="num">Модуль 4 · Урок 3/4</div><h2>Какие кадры оживлять</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> вы знаете, сколько видео нужно на первую серию и хватит ли на них молний.</div>
+<p>Оживлять всю серию не нужно. Откройте раскадровку из модуля 1 и разделите кадры на три группы:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Кадр</th>
+<th>Пример</th>
+<th>Что делать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Герой говорит</td>
+<td>Слава спрашивает Катю, почему она зовёт чужого мужа</td>
+<td>«Референсы в сцену»: картинка и запись</td>
+</tr>
+<tr>
+<td>Герой что-то делает</td>
+<td>Слава отодвигает тарелку</td>
+<td>«Оживить фото»: только картинка</td>
+</tr>
+<tr>
+<td>Герой думает или молчит</td>
+<td>Слава смотрит на Катю, мы слышим его мысли</td>
+<td>Оставить картинкой</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Говорящий кадр</h3>
+<p>Его вы уже умеете делать из урока 1.</p>
+<h3>Кадр с действием</h3>
+<p class="pic"><img loading="lazy" alt="Настройки для режима «Оживить фото»" src="img/m4_point_6_animate.jpg" /></p>
+<ol>
+<li>Нажмите на кнопку режима и выберите <strong>«Оживить фото»</strong>.</li>
+<li>Загрузите картинку. С неё начнётся видео.</li>
+<li>Напишите в запросе <strong>одно</strong> движение.</li>
+<li>Проверьте <strong>9:16</strong>, <strong>480p</strong> и <strong>5s</strong>, посмотрите цену и нажмите <strong>«Создать»</strong>.</li>
+</ol>
+<p><strong>Почему только одно?</strong> В серии 19 герой встаёт из-за стола, отодвигает стул и подходит к окну. Это три движения, и на каждом нейросеть может ошибиться. Поэтому я закончил прошлый кадр на его лице, а в следующем он уже стоит у окна:</p>
+<p class="pic"><img loading="lazy" alt="Герой у окна в серии 19" src="img/m4_window.jpg" /></p>
+<p>Первая строчка запроса:</p>
+<div class="code"><pre>The man seen from behind stands at the panoramic window, thick snow falls outside.</pre><button class="copy">Скопировать</button></div>
+<p>Мужчина стоит к нам спиной у окна, на улице идёт густой снег. Дальше я вставляю ту же третью часть про стиль и камеру, что в уроке 2. Двигается только снег, а кадр уже живой. Как герой дошёл до окна, зритель додумает сам.</p>
+<h3>Кадр-картинка</h3>
+<p>В POINT с ним ничего делать не нужно. В модуле 5 мы медленно приблизим его на монтаже, а сверху поставим голос или звук. Так можно показать мысли героя, экран телефона, записку или предмет крупным планом.</p>
+<p><strong>Как у меня.</strong> В серии «Чужой жизни» в среднем 45 кадров. Оживляю я 35, а 10 оставляю картинками. Это почти каждый четвёртый кадр.</p>
+<p><strong>Сколько это экономит.</strong> Одно видео стоит 18 ⚡, на Creator это 18 ₽:</p>
+<ul>
+<li>оживить все 45 кадров — 810 ₽;</li>
+<li>оживить 35 кадров — 630 ₽;</li>
+<li>экономия — <strong>180 ₽ с одной серии</strong>, а за сезон из 20 серий около <strong>3 600 ₽</strong>.</li>
+</ul>
+<p><strong>Хватит ли вам молний.</strong> На Standard 350 ⚡ в месяц, это 19 видео. Для короткой первой серии достаточно, если часть кадров оставить картинками. На Creator 5 990 ⚡, их хватит примерно на 9 таких серий, как у меня.</p>
+<div class="task"><b>📝 Задание</b><p> подпишите каждый кадр в раскадровке: «говорит», «действие» или «картинка». Посчитайте первые два вида, умножьте на 18 и добавьте запас на 2–3 переделки.</p></div></div></section>
+<section id="l4"><div class="num">Модуль 4 · Урок 4/4</div><h2>Оживляем серию по сценам</h2>
+<div class="doc"><div class="result">🎯 <b>Результат:</b> все кадры первой серии готовы к монтажу.</div>
+<p>Работаем как с озвучкой: сделали сцену, посмотрели целиком, поправили и пошли дальше. По отдельности кадры могут быть отличными, а рядом не сложиться: Слава смотрит вправо, Катя тоже вправо. С кем они тогда говорят?</p>
+<p><strong>Разберём сцену из модуля 1.</strong> Серия 5, часть 1, кадры 5–8:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>№</th>
+<th>Что звучит</th>
+<th>Что делаем</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>Слава: «Почему ты зовёшь чужого мужа?»</td>
+<td>Видео</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Катя: «Слав, там все будут. Все мамы»</td>
+<td>Видео</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Мысль Славы: <em>«Она до сих пор ждёт, что он ударит»</em></td>
+<td>Картинка</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Слава: «Я её отец. Я пойду»</td>
+<td>Видео</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Кадр 7. Думает</th>
+<th>Кадр 8. Говорит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Слава молчит" src="img/m4_slava_listen.jpg" /></td>
+<td><img alt="Слава отвечает Кате" src="img/m4_slava.jpg" /></td>
+</tr>
+</tbody>
+</table></div>
+<p>В обоих кадрах Слава на кухне, и в обоих мы слышим его голос. Но седьмой оживлять нельзя: это мысль, губы должны молчать.</p>
+<p><strong>Хотите потренироваться?</strong> Возьмите <a class="dl" href="img/m4_slava.jpg">картинку кадра 8</a> и <a class="dl" href="audio/m4_L08_slava.wav">реплику «Я её отец. Я пойду»</a>.</p><div class="auds one"><audio controls preload="none" src="audio/m4_L08_slava.wav"></audio></div>
+<p><strong>Как сделать свою серию:</strong></p>
+<ol>
+<li>Возьмите первую сцену. Соберите в одну папку её картинки и озвучку.</li>
+<li>Не хватает картинки? Нарисуйте её по сетке героя из модуля 2.</li>
+<li>Сделайте говорящие кадры: «Референсы в сцену», картинка, запись.</li>
+<li>Сделайте кадры с действием: «Оживить фото», только картинка.</li>
+<li>Скачайте удачные видео и назовите по номеру кадра. Картинки без движения положите туда же.</li>
+<li>Посмотрите сцену подряд. Куда смотрят герои? Не поменялась ли одежда?</li>
+<li>Переделайте неудачное и переходите к следующей сцене.</li>
+</ol>
+<p><strong>Так выглядит готовая папка:</strong></p>
+<div class="code"><pre>05_Слава_вопрос.mp4
+06_Катя_ответ.mp4
+07_Слава_мысль.jpg
+08_Слава_решение.mp4</pre><button class="copy">Скопировать</button></div>
+<p>По номерам вы за минуту разложите кадры на монтаже.</p>
+<div class="task"><b>📝 Задание</b><p> подготовьте первую серию сцена за сценой. На каждый номер из раскадровки должен быть один файл.</p></div></div></section>
+<section id="mist"><div class="num">Модуль 4</div><h2>Частые ошибки</h2>
+<div class="doc"><ul>
+<li><strong>Губы двигаются мимо слов или не двигаются.</strong> → Проверьте, что стоит «Аудио: референс». По умолчанию там наложение.</li>
+<li><strong>Видео получилось квадратным.</strong> → Перед запуском поменяйте 1:1 на 9:16.</li>
+<li><strong>Обрезалось последнее слово.</strong> → Выберите длину видео больше, чем длина записи.</li>
+<li><strong>Говорят сразу оба героя.</strong> → Один герой крупно и одна запись.</li>
+<li><strong>POINT пишет «Очередь генераций занята».</strong> → Откройте «Задачи генерации». Если видео ещё создаётся, подождите. Если там ошибка, проверьте молнии и попробуйте позже.</li>
+<li><strong>Оживили мысли героя.</strong> → Оставьте картинку, голос добавим на монтаже.</li>
+</ul></div></section>
+<section id="check"><div class="num">Модуль 4</div><h2>Самопроверка</h2>
+<div class="doc"><ul>
+<li class="chk"><label><input type="checkbox"><span>На каждый кадр из раскадровки есть файл с номером.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Все видео и картинки вертикальные, 9:16.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Губы попадают в слова, а на мыслях герой молчит.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Лица и одежда не меняются внутри сцены.</span></label></li>
+<li class="chk"><label><input type="checkbox"><span>Записи голосов из модуля 3 сохранены: они понадобятся на монтаже.</span></label></li>
+</ul>
+<p><strong>Итог:</strong> ваши герои двигаются и говорят своими голосами. Дальше — модуль 5: соберём из кадров первую серию, добавим звук, музыку и субтитры.</p></div></section>
+  <section id="end">
+    <div class="card main"><b>Закончили модуль?</b> Нажмите кнопку ниже, чтобы сохранить результат в боте. Если Telegram покажет кнопку «Запустить», нажмите её.</div>
+    <a class="btn gold" id="finishBtn" href="https://t.me/brrooks_bot?start=finish_m4" style="text-decoration:none">✅ Завершить модуль 4</a>
+    <a class="btn ghost" id="fbBtn" href="https://t.me/brrooks_bot?start=feedback" style="text-decoration:none;margin-top:10px">✍️ Обратная связь</a>
+    <a class="btn ghost" id="supBtn" href="https://t.me/brrooks_bot?start=support" style="text-decoration:none;margin-top:10px">🤝 Сопровождение</a>
+    <a class="btn ghost" href="index.html?home=1" style="text-decoration:none;margin-top:10px">← К введению</a>
+  </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+  const tg = window.Telegram && Telegram.WebApp; const inTG = !!(tg && tg.initData);
+  const $ = s => document.querySelector(s);
+  const haptic = (t="light") => { try { tg.HapticFeedback.impactOccurred(t) } catch(e){} };
+  const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200) };
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0c0d12"); tg.setBackgroundColor("#0c0d12") } catch(e){}
+    if (inTG && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => location.href = "index.html?home=1") } }
+  document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+    const t = b.previousElementSibling.innerText;
+    try { await navigator.clipboard.writeText(t) } catch(e) { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove() }
+    b.textContent = "Скопировано ✓"; haptic(); setTimeout(() => b.textContent = "Скопировать", 1600) });
+  document.querySelectorAll("#finishBtn,#fbBtn,#supBtn,a.tg").forEach(a => a.onclick = e => { if (inTG) { e.preventDefault(); tg.openTelegramLink(a.href); tg.close() } });
+  try { localStorage.setItem("lastPage", "m4.html"); if (tg && tg.CloudStorage) tg.CloudStorage.setItem("lastPage", "m4.html") } catch(e) {}
+  const K = "m4chk", saved = JSON.parse(localStorage.getItem(K) || "[]"), boxes = [...document.querySelectorAll(".chk input")];
+  boxes.forEach((b, i) => { b.checked = !!saved[i]; b.onchange = () => { haptic(); localStorage.setItem(K, JSON.stringify(boxes.map(x => x.checked)));
+    if (boxes.every(x => x.checked)) toast("Самопроверка пройдена! Завершите модуль ниже.") } });
+  const secs = [...document.querySelectorAll("section")], pills = [...document.querySelectorAll(".toc a")];
+  function onScroll(){
+    const h = document.documentElement; $("#progress").style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
+    let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s.id;
+    pills.forEach(a => { const on = a.getAttribute("href") === "#"+cur; if (on && !a.classList.contains("on")) a.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); a.classList.toggle("on", on) });
+    try { localStorage.setItem("m4pos", cur) } catch(e){}
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () => document.querySelectorAll("audio").forEach(b => { if (b !== a) b.pause() })));
+  document.querySelectorAll('.doc a[href^="http"]:not(.tg)').forEach(a => { a.target = "_blank"; a.rel = "noopener"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
+  document.querySelectorAll("a.dl").forEach(a => { a.target = "_blank"; a.addEventListener("click", e => { if (inTG && tg.openLink) { e.preventDefault(); tg.openLink(a.href) } }) });
+  const want = document.getElementById(new URLSearchParams(location.search).get("s") || "");
+  if (want) setTimeout(() => want.scrollIntoView(), 300);
+  const last = localStorage.getItem("m4pos");
+  if (!want && last && last !== "why" && !location.hash) { const s = document.getElementById(last); if (s) { toast("Продолжаем с места, где вы остановились"); setTimeout(() => s.scrollIntoView({behavior:"smooth"}), 400) } }
+  </script>
+  </body>
+  </html>
+  
